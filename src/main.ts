@@ -28,8 +28,6 @@ const root = document.getElementById('app')!;
 const TEST_MS = 60_000;
 const TRAIN_MS = 75_000;
 const DEFAULT_LEVEL = 3;
-/** Warm-up cannot be skipped for the first few sessions. */
-const FORCED_WARMUPS = 3;
 
 function roundConfig(def: GameDef, kind: SessionKind): GameConfig {
   const known = state.trainLevels[def.id] ?? state.levels[def.id];
@@ -63,7 +61,7 @@ async function playGames(kind: SessionKind, defs: readonly GameDef[]): Promise<G
 }
 
 async function doWarmup(): Promise<void> {
-  await warmup(root, { skippable: state.warmupsDone >= FORCED_WARMUPS });
+  await warmup(root, { skippable: true });
   state.warmupsDone += 1;
   save();
 }
@@ -82,7 +80,7 @@ async function trainSession(only?: GameId): Promise<void> {
 }
 
 async function testSession(first: boolean): Promise<void> {
-  const defs = testGames();
+  const defs = testGames(first);
   if (!(await testIntro(root, first, defs.length))) return;
   await doWarmup();
   const res = await playGames('test', defs);

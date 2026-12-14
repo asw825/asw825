@@ -26,7 +26,7 @@ const ANSWER_MS = 5000; // time to pick the position after the mask
 const DIR_MS = 3000; // time to pick the direction after the position
 const REVEAL_MS = 500;
 const DISC_R = 16;
-const TRI = 22; // size of the central triangle
+const TRI = 36; // size of the central arrow
 
 function create(env: GameEnv, cfg: GameConfig): GameInstance {
   const { width: w, height: h, rng, fx } = env;
@@ -110,11 +110,17 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
   }
 
   function triangle(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, dir: number): void {
+    // A full arrow (head + shaft) reads as a direction much faster than a bare triangle.
     const s = size / 2;
+    const shaft = s * 0.36;
     ctx.beginPath();
-    ctx.moveTo(x + dir * s, y);
-    ctx.lineTo(x - dir * s, y - s * 1.05);
-    ctx.lineTo(x - dir * s, y + s * 1.05);
+    ctx.moveTo(x + dir * s, y); // tip
+    ctx.lineTo(x, y - s * 0.95);
+    ctx.lineTo(x, y - shaft);
+    ctx.lineTo(x - dir * s, y - shaft);
+    ctx.lineTo(x - dir * s, y + shaft);
+    ctx.lineTo(x, y + shaft);
+    ctx.lineTo(x, y + s * 0.95);
     ctx.closePath();
     ctx.fill();
   }

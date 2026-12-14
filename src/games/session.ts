@@ -4,8 +4,11 @@ import type { Rng } from '../core/timing';
 import { CORE_GAMES, EXTRA_GAMES, GAMES } from './index';
 import type { GameDef } from './types';
 
-/** Extra games join sessions and the level test after this many full training sessions. */
-export const UNLOCK_AFTER_SESSIONS = 3;
+/**
+ * Extra games join sessions and the level test after this many full training sessions.
+ * 0 = every game is open from the start (only the first placement test stays core-only, to keep it short).
+ */
+export const UNLOCK_AFTER_SESSIONS = 0;
 const ROUNDS_PER_SESSION = 3;
 
 export const fullTrainingSessions = (): number =>
@@ -13,8 +16,8 @@ export const fullTrainingSessions = (): number =>
 
 export const extrasUnlocked = (): boolean => fullTrainingSessions() >= UNLOCK_AFTER_SESSIONS;
 
-/** Games in the level test: the core three, plus the extras once unlocked. */
-export const testGames = (): readonly GameDef[] => (extrasUnlocked() ? GAMES : CORE_GAMES);
+/** Games in the level test: the core three for the first (placement) test, then every unlocked game. */
+export const testGames = (first: boolean): readonly GameDef[] => (!first && extrasUnlocked() ? GAMES : CORE_GAMES);
 
 /** Weaker and never-played games are more likely to be picked. */
 function weight(def: GameDef): number {

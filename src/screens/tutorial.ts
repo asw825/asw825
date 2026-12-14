@@ -11,7 +11,7 @@ import { button, h, mount, screen } from '../ui/dom';
  */
 export async function tutorial(root: HTMLElement, def: GameDef): Promise<void> {
   for (;;) {
-    await new Promise<void>((resolve) => {
+    const go = await new Promise<boolean>((resolve) => {
       mount(
         root,
         screen(
@@ -20,10 +20,11 @@ export async function tutorial(root: HTMLElement, def: GameDef): Promise<void> {
             h('h1', { class: 'title' }, t(def.nameKey)),
             def.tutorialKeys.length ? h('ol', { class: 'steps' }, def.tutorialKeys.map((k) => h('li', null, h('span', null, t(k))))) : null,
           ],
-          [button(t('tut.try'), resolve)],
+          [button(t('tut.try'), () => resolve(true)), button(t('common.skip'), () => resolve(false), 'ghost')],
         ),
       );
     });
+    if (!go) return;
     await runGame(root, def, { mode: 'tutorial', durationMs: 45000, startLevel: 1, maxTrials: 3 });
     const ready = await new Promise<boolean>((resolve) => {
       mount(
