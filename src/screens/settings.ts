@@ -5,9 +5,9 @@ import { GAMES } from '../games';
 import { fmtMs, getLang, LANG_NAMES, LANGS, setLang, t, type Lang } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
 import { calibration } from './calibration';
-import { evidence } from './evidence';
+import '../i18n/data';
 
-type Exit = 'back' | 'baseline' | 'evidence';
+type Exit = 'back' | 'baseline';
 
 /** Language, sound, handedness, replay tutorials, redo calibration, reset data, about/evidence note. */
 export async function settings(root: HTMLElement): Promise<void> {
@@ -19,11 +19,6 @@ export async function settings(root: HTMLElement): Promise<void> {
       tutorialsNote = n;
     });
     if (exit === 'back') return;
-    if (exit === 'evidence') {
-      await evidence(root);
-      root.replaceChildren(); // so the settings view restores the saved scroll, not the studies screen's
-      continue;
-    }
     const ms = await calibration(root);
     if (ms != null) {
       state.baselineMs = ms;
@@ -186,14 +181,6 @@ function view(root: HTMLElement, scroll0: number, note0: boolean, remember: (scr
           { class: 'card stack about' },
           h('h2', { class: 'sec-title' }, t('set.about')),
           [1, 2, 3, 4, 5, 6].map((n) => h('p', null, t(`set.about.${n}`))),
-          button(
-            t('set.studies'),
-            () => {
-              remember(root.querySelector('.screen-body')?.scrollTop ?? 0, note);
-              resolve('evidence');
-            },
-            'ghost',
-          ),
         ),
         section(
           t('set.data'),
