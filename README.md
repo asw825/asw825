@@ -9,5 +9,6 @@ npm run dev      # open the printed Network URL on your phone
 npm run build    # outputs a single self-contained dist/index.html
 ```
 
-Phase 1: onboarding, baseline check, eye warm-up, tutorials, three games
-(Target Tap, Stick Drop, Go / No-Go), level test with Reaction Index, training results.
+Phases 1–2: onboarding, baseline check, eye warm-up, tutorials, seven games
+(Target Tap, Stick Drop, Go / No-Go, Moving Gap, Side Flash, Track 3, Number Hunt),
+strobe option, practice mode, level test with Reaction Index, trends.
