@@ -102,7 +102,7 @@ export function runGame(root: HTMLElement, def: GameDef, cfg: GameConfig): Promi
     document.addEventListener('visibilitychange', onHide);
     quitBtn.addEventListener('click', pause);
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onPointer = (e: PointerEvent, down: boolean) => {
       e.preventDefault();
       if (!running) return;
       // Place the tap on the game clock. Some browsers report event time on a
@@ -111,8 +111,17 @@ export function runGame(root: HTMLElement, def: GameDef, cfg: GameConfig): Promi
       const evTs = Math.abs(e.timeStamp - nowTs) < 1000 ? e.timeStamp : nowTs;
       const tapT = Math.max(0, elapsed + (evTs - lastTs));
       const r = canvas.getBoundingClientRect();
-      game.pointerDown(e.clientX - r.left, e.clientY - r.top, tapT);
-    });
+      if (down) {
+        try {
+          canvas.setPointerCapture(e.pointerId); // so the lift is seen even if the finger leaves the canvas
+        } catch {
+          // not critical
+        }
+        game.pointerDown(e.clientX - r.left, e.clientY - r.top, tapT);
+      } else game.pointerUp?.(e.clientX - r.left, e.clientY - r.top, tapT);
+    };
+    canvas.addEventListener('pointerdown', (e) => onPointer(e, true));
+    canvas.addEventListener('pointerup', (e) => onPointer(e, false));
 
     // Countdown, then go.
     void (async () => {

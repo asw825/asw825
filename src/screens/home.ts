@@ -5,7 +5,7 @@ import { t, tn } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
 import { stackButton, tierCard } from './util';
 
-export type HomeAction = 'train' | 'test' | 'level' | 'settings';
+export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings';
 
 /** Home: current tier and index, start training, level test (badge when due), level details, settings. */
 export function home(root: HTMLElement): Promise<HomeAction> {

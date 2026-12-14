@@ -1,7 +1,7 @@
 import type { Rng } from '../core/timing';
 import type { Fx } from '../ui/feedback';
 
-export type GameId = 'targetTap' | 'stickDrop' | 'goNoGo';
+export type GameId = 'targetTap' | 'stickDrop' | 'goNoGo' | 'numberHunt' | 'movingGap' | 'sideFlash' | 'track3';
 
 /**
  * tutorial: slow, ends after `maxTrials`, result is discarded.
@@ -17,6 +17,11 @@ export interface GameConfig {
   startLevel: number;
   /** If set, the game must report finished() once this many trials are recorded. */
   maxTrials?: number;
+  /**
+   * Strobe option (training only): the target periodically fades out and back.
+   * Games that support it multiply the target's alpha by strobeAlpha(t) from core/strobe.
+   */
+  strobe?: boolean;
 }
 
 /** One stimulus and how the player answered it. */
@@ -59,6 +64,8 @@ export interface GameEnv {
  */
 export interface GameInstance {
   pointerDown(x: number, y: number, t: number): void;
+  /** Finger lifted (same clock and coordinates as pointerDown). Use with pointerDown to read a swipe. */
+  pointerUp?(x: number, y: number, t: number): void;
   /** Advance the simulation. dt is ms since the previous update. */
   update(t: number, dt: number): void;
   /** Draw the current frame. The canvas is already cleared to the background. */
@@ -77,5 +84,7 @@ export interface GameDef {
   nameKey: string;
   /** i18n keys of the 2–3 short tutorial steps, in order. */
   tutorialKeys: string[];
+  /** True if the game honours cfg.strobe. */
+  supportsStrobe?: boolean;
   create(env: GameEnv, cfg: GameConfig): GameInstance;
 }

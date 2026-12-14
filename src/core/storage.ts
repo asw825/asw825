@@ -25,6 +25,8 @@ export interface AppState {
   hand: Hand;
   ageBand: AgeBand | null;
   sound: boolean;
+  /** Strobe option for training rounds (off by default). */
+  strobe: boolean;
   /** Median simple tap reaction on this device, from calibration. */
   baselineMs: number | null;
   /** Official levels: change only through the level test. */
@@ -47,6 +49,7 @@ const defaults = (): AppState => ({
   hand: 'right',
   ageBand: null,
   sound: true,
+  strobe: false,
   baselineMs: null,
   levels: {},
   trainLevels: {},

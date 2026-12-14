@@ -1,12 +1,15 @@
 import './styles.css';
 import './i18n/common';
 import './i18n/games';
+import './i18n/gamesA';
+import './i18n/gamesB';
 import './i18n/screens';
 
 import { reactionIndex } from './core/level';
 import { bestRt, save, state, strip, type SessionKind } from './core/storage';
 import { clamp } from './core/timing';
-import { GAMES } from './games';
+import { GAMES, gameById } from './games';
+import { sessionGames, testGames } from './games/session';
 import { runGame } from './games/runner';
 import type { GameConfig, GameDef, GameId, GameResult } from './games/types';
 import { detectLang, setLang } from './i18n';
@@ -14,6 +17,7 @@ import { calibration } from './screens/calibration';
 import { home } from './screens/home';
 import { levelScreen, testIntro } from './screens/level';
 import { onboarding } from './screens/onboarding';
+import { practice } from './screens/practice';
 import { results } from './screens/results';
 import { settings } from './screens/settings';
 import { gameIntro, tutorial } from './screens/tutorial';
@@ -32,20 +36,25 @@ function roundConfig(def: GameDef, kind: SessionKind): GameConfig {
   if (kind === 'test')
     // Start a little below where training has got to, so the test climbs to the real level.
     return { mode: 'test', durationMs: TEST_MS, startLevel: Math.max(DEFAULT_LEVEL, (known ?? DEFAULT_LEVEL) - 1) };
-  return { mode: 'train', durationMs: TRAIN_MS, startLevel: clamp((known ?? DEFAULT_LEVEL) - 0.5, 1, 10) };
+  return {
+    mode: 'train',
+    durationMs: TRAIN_MS,
+    startLevel: clamp((known ?? DEFAULT_LEVEL) - 0.5, 1, 10),
+    strobe: state.strobe && !!def.supportsStrobe,
+  };
 }
 
-/** Plays every game once. Returns null if the player quit part-way. */
-async function playGames(kind: SessionKind): Promise<GameResult[] | null> {
+/** Plays each of the given games once. Returns null if the player quit part-way. */
+async function playGames(kind: SessionKind, defs: readonly GameDef[]): Promise<GameResult[] | null> {
   const out: GameResult[] = [];
-  for (let i = 0; i < GAMES.length; i++) {
-    const def = GAMES[i];
+  for (let i = 0; i < defs.length; i++) {
+    const def = defs[i];
     if (!state.tutorialsSeen.includes(def.id)) {
       await tutorial(root, def);
       state.tutorialsSeen.push(def.id);
       save();
     }
-    await gameIntro(root, def, i, GAMES.length, kind);
+    await gameIntro(root, def, i, defs.length, kind);
     const res = await runGame(root, def, roundConfig(def, kind));
     if (!res) return null;
     out.push(res);
@@ -59,10 +68,12 @@ async function doWarmup(): Promise<void> {
   save();
 }
 
-async function trainSession(): Promise<void> {
-  await doWarmup();
+/** A full session (three games chosen for the player), or a single practice game. */
+async function trainSession(only?: GameId): Promise<void> {
+  const defs = only ? [gameById(only)] : sessionGames();
+  if (!only) await doWarmup();
   const previousBest = Object.fromEntries(GAMES.map((g) => [g.id, bestRt(g.id)])) as Record<GameId, number | null>;
-  const res = await playGames('train');
+  const res = await playGames('train', defs);
   if (!res) return;
   for (const r of res) state.trainLevels[r.gameId] = r.levelReached;
   state.history.push({ at: Date.now(), kind: 'train', results: res.map(strip) });
@@ -71,9 +82,10 @@ async function trainSession(): Promise<void> {
 }
 
 async function testSession(first: boolean): Promise<void> {
-  if (!(await testIntro(root, first))) return;
+  const defs = testGames();
+  if (!(await testIntro(root, first, defs.length))) return;
   await doWarmup();
-  const res = await playGames('test');
+  const res = await playGames('test', defs);
   if (!res) return;
   const before = { index: reactionIndex(state.levels), levels: { ...state.levels } };
   for (const r of res) {
@@ -102,6 +114,10 @@ async function main(): Promise<void> {
     if (action === 'train') await trainSession();
     else if (action === 'test') await testSession(false);
     else if (action === 'level') await levelScreen(root);
+    else if (action === 'practice') {
+      const id = await practice(root);
+      if (id) await trainSession(id);
+    }
     else await settings(root);
   }
 }

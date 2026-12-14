@@ -7,6 +7,10 @@ export const GAME_WEIGHTS: Record<GameId, number> = {
   targetTap: 1.5,
   stickDrop: 1.5,
   goNoGo: 1,
+  numberHunt: 1,
+  movingGap: 1,
+  sideFlash: 1,
+  track3: 1,
 };
 
 export type Levels = Partial<Record<GameId, number>>;

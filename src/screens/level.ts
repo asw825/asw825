@@ -10,7 +10,7 @@ import { signed, tierCard } from './util';
  * Explains the level test before it starts (3 games, about 3 minutes).
  * The first (placement) test cannot be cancelled. Resolves false if the player backs out.
  */
-export function testIntro(root: HTMLElement, first: boolean): Promise<boolean> {
+export function testIntro(root: HTMLElement, first: boolean, _rounds: number): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     mount(
       root,
