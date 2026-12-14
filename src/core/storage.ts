@@ -89,6 +89,27 @@ export function resetAll(): void {
   }
 }
 
+/** Everything the app has saved, as text the player can copy to another phone or browser. */
+export const exportState = (): string => JSON.stringify(state);
+
+/**
+ * Replace all saved data with text produced by exportState().
+ * Returns false (and changes nothing) if the text is not valid app data.
+ */
+export function importState(text: string): boolean {
+  let data: Partial<AppState>;
+  try {
+    data = JSON.parse(text) as Partial<AppState>;
+  } catch {
+    return false;
+  }
+  if (!data || typeof data !== 'object' || data.version !== 1 || !Array.isArray(data.history) || typeof data.levels !== 'object')
+    return false;
+  Object.assign(state, defaults(), data);
+  save();
+  return true;
+}
+
 export const strip = (r: GameResult): StoredResult => {
   const { trials: _trials, ...rest } = r;
   return rest;

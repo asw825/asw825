@@ -32,9 +32,18 @@ function beep(freq: number, ms: number, gain = 0.08): void {
   }
 }
 
-function buzz(pattern: number | number[]): void {
+interface NativeHaptics {
+  impact(opts: { style: 'LIGHT' | 'MEDIUM' | 'HEAVY' }): Promise<void>;
+}
+/** Present only inside the store app (Capacitor with the Haptics plugin); gives iOS its haptics. */
+const nativeHaptics = (): NativeHaptics | undefined =>
+  (window as unknown as { Capacitor?: { Plugins?: { Haptics?: NativeHaptics } } }).Capacitor?.Plugins?.Haptics;
+
+function buzz(pattern: number | number[], strong = false): void {
   try {
-    navigator.vibrate?.(pattern); // not available on iOS Safari
+    const native = nativeHaptics();
+    if (native) void native.impact({ style: strong ? 'MEDIUM' : 'LIGHT' }).catch(() => {});
+    else navigator.vibrate?.(pattern); // web: not available on iOS Safari
   } catch {
     // optional
   }
@@ -47,7 +56,7 @@ export const fx = {
   },
   miss(): void {
     beep(180, 160, 0.1);
-    buzz([30, 40, 30]);
+    buzz([30, 40, 30], true);
   },
   tick(): void {
     beep(520, 50, 0.05);
