@@ -25,18 +25,21 @@ import { warmup } from './screens/warmup';
 
 const root = document.getElementById('app')!;
 
-const TEST_MS = 60_000;
-const TRAIN_MS = 75_000;
+/** Round lengths. Games whose single trial takes many seconds get a little longer so a round still holds a few trials. */
+const SLOW_GAMES: readonly GameId[] = ['track3', 'numberHunt', 'sideFlash'];
+const isSlow = (def: GameDef) => SLOW_GAMES.includes(def.id);
+const trainMs = (def: GameDef) => (isSlow(def) ? 40_000 : 30_000);
+const testMs = (def: GameDef) => (isSlow(def) ? 60_000 : 45_000);
 const DEFAULT_LEVEL = 3;
 
 function roundConfig(def: GameDef, kind: SessionKind): GameConfig {
   const known = state.trainLevels[def.id] ?? state.levels[def.id];
   if (kind === 'test')
     // Start a little below where training has got to, so the test climbs to the real level.
-    return { mode: 'test', durationMs: TEST_MS, startLevel: Math.max(DEFAULT_LEVEL, (known ?? DEFAULT_LEVEL) - 1) };
+    return { mode: 'test', durationMs: testMs(def), startLevel: Math.max(DEFAULT_LEVEL, (known ?? DEFAULT_LEVEL) - 1) };
   return {
     mode: 'train',
-    durationMs: TRAIN_MS,
+    durationMs: trainMs(def),
     startLevel: clamp((known ?? DEFAULT_LEVEL) - 0.5, 1, 10),
     strobe: state.strobe && !!def.supportsStrobe,
   };

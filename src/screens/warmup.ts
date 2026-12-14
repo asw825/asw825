@@ -9,25 +9,24 @@ interface Phase {
   seconds: number;
 }
 
-/** DESIGN.md §3: 5 + 20 + 20 + 15 + 10 = 70 s. */
+/** Kept short so it does not delay play: 3 + 9 + 9 + 6 + 3 = 30 s. */
+const BLINKS = 3;
 const PHASES: readonly Phase[] = [
-  { id: 'blink', seconds: 5 },
-  { id: 'pursuit', seconds: 20 },
-  { id: 'saccade', seconds: 20 },
-  { id: 'near', seconds: 15 },
-  { id: 'rest', seconds: 10 },
+  { id: 'blink', seconds: BLINKS },
+  { id: 'pursuit', seconds: 9 },
+  { id: 'saccade', seconds: 9 },
+  { id: 'near', seconds: 6 },
+  { id: 'rest', seconds: 3 },
 ];
 const TOTAL = PHASES.reduce((a, p) => a + p.seconds, 0);
 
 /** Positions as fractions of the available half-width/height, one jump per second. */
 const SACCADES: readonly (readonly [number, number])[] = [
-  [-1, 0], [1, 0], [-1, 0], [1, 0], [-1, 0], [1, 0],
-  [0, -1], [0, 1], [0, -1], [0, 1], [0, -1], [0, 1],
-  [-1, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [1, 1], [1, -1], [-1, 1],
+  [-1, 0], [1, 0], [-1, 0], [0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1],
 ];
 
-/** Boundaries (s) of the near / far alternation inside the 15 s phase. */
-const NEAR_FAR_EDGES = [4, 8, 12];
+/** Far first (look away from the phone), then back to the dot: the switch time in seconds. */
+const NEAR_FAR_EDGES = [3];
 
 const MARGIN = 30;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -110,16 +109,16 @@ export function warmup(root: HTMLElement, opts: { skippable: boolean }): Promise
 
       if (id === 'blink') {
         // One slow blink per second: the lid closes and reopens smoothly, nothing flashes.
-        const n = Math.min(5, Math.floor(local) + 1);
+        const n = Math.min(BLINKS, Math.floor(local) + 1);
         const p = clamp((local % 1) / 0.7, 0, 1);
         lid.style.transform = `scaleY(${1 - 0.85 * Math.sin(Math.PI * p)})`;
-        eyeN.textContent = `${n} / 5`;
+        eyeN.textContent = `${n} / ${BLINKS}`;
       } else if (id === 'pursuit') {
         const tt = local * 2 * Math.PI;
-        if (local < 7) place(cx + ax * Math.sin(tt / 3.5), cy);
-        else if (local < 14) place(cx, cy + ay * Math.sin((tt - 7 * 2 * Math.PI) / 3.5));
+        if (local < 3) place(cx + ax * Math.sin(tt / 3), cy);
+        else if (local < 6) place(cx, cy + ay * Math.sin((tt - 3 * 2 * Math.PI) / 3));
         else {
-          const u = ((local - 14) / 6) * 2 * Math.PI;
+          const u = ((local - 6) / 3) * 2 * Math.PI;
           place(cx + ax * Math.sin(u), cy + ay * 0.8 * Math.sin(2 * u));
         }
       } else if (id === 'saccade') {
@@ -131,7 +130,7 @@ export function warmup(root: HTMLElement, opts: { skippable: boolean }): Promise
         if (idx !== nearFarIdx) {
           if (nearFarIdx >= 0) fx.tick();
           nearFarIdx = idx;
-          const far = idx % 2 === 1;
+          const far = idx % 2 === 0;
           instr.textContent = t(far ? 'wu.p.far' : 'wu.p.near');
           dot.classList.toggle('is-faded', far);
         }

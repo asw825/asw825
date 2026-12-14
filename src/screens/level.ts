@@ -14,8 +14,8 @@ import { signed, tierCard } from './util';
  * The first (placement) test cannot be cancelled. Resolves false if the player backs out.
  */
 export function testIntro(root: HTMLElement, first: boolean, rounds: number): Promise<boolean> {
-  // About a minute per game, plus about a minute of eye warm-up.
-  const minutes = Math.round(rounds + 1);
+  // Rounds run 45–60 s, plus about half a minute of eye warm-up.
+  const minutes = Math.max(1, Math.round(rounds * 0.85 + 0.5));
   return new Promise<boolean>((resolve) => {
     mount(
       root,
