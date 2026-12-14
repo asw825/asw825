@@ -3,7 +3,6 @@ import { registerStrings } from './index';
 // Strings used by the screens (onboarding, calibration, warm-up, tutorial, home, results, level, settings).
 registerStrings({
   en: {
-    'unit.s': 's',
     'scr.cancel': 'Cancel',
 
     // onboarding
@@ -65,6 +64,7 @@ registerStrings({
     'intro.round': 'Round {i} of {n}',
     'intro.train': 'Training round',
     'intro.test': 'Level test round (counts toward your level)',
+    'intro.strobe': 'Strobe on',
 
     // home
     'home.index': 'Reaction Index',
@@ -74,6 +74,9 @@ registerStrings({
     'home.due': 'Due',
     'home.level': 'My level',
     'home.settings': 'Settings',
+    'home.practice': 'Practice',
+    'home.unlock.one': 'More games join after {n} more session',
+    'home.unlock.other': 'More games join after {n} more sessions',
     'home.lastTest': 'Last test: {when}',
     'time.today': 'today',
     'time.daysAgo.one': '{n} day ago',
@@ -82,8 +85,18 @@ registerStrings({
     'tier.toNext.other': '{n} points to next tier',
     'tier.top': 'You are in the top tier',
 
+    // practice
+    'prac.title': 'Practice a game',
+    'prac.intro': 'A practice round is one game, about 75 seconds. It does not change your official level.',
+    'prac.core': 'Core games',
+    'prac.more': 'More games',
+    'prac.lv': 'Lv {n}',
+    'prac.new': 'New',
+
     // results
     'res.title': 'Session results',
+    'res.titlePractice': 'Practice result',
+    'res.practiceNote': 'Practice does not change your official level.',
     'res.hits': 'Hits',
     'res.rt': 'Median reaction',
     'res.acc': 'Accuracy',
@@ -100,19 +113,34 @@ registerStrings({
     // level
     'lvl.introFirst.title': "Let's find your starting level",
     'lvl.intro.title': 'Level test',
-    'lvl.intro.1': '3 games, about 1 minute each.',
-    'lvl.intro.2': 'The conditions are the same every time, so results can be compared.',
-    'lvl.intro.3': 'Do it when you are rested. An eye warm-up comes first.',
+    'lvl.intro.games.one': '{n} game, about a minute.',
+    'lvl.intro.games.other': '{n} games, about a minute each.',
+    'lvl.intro.time.one': 'About {n} minute in total, eye warm-up included.',
+    'lvl.intro.time.other': 'About {n} minutes in total, eye warm-up included.',
+    'lvl.intro.same': 'The conditions are the same every time, so results can be compared.',
+    'lvl.intro.rest': 'Do it when you are rested.',
     'lvl.title': 'My level',
     'lvl.games': 'Level by game',
     'lvl.scale': 'Scale 1–10',
     'lvl.strongest': 'Strongest',
     'lvl.weakest': 'Weakest',
+    'lvl.notTested': 'Not tested yet',
+    'lvl.moreGames': 'More games join the test after a few training sessions.',
+    'lvl.trends': 'Trends',
+    'lvl.trend.index': 'Reaction Index across tests',
+    'lvl.trend.games': 'Reaction time by game',
+    'lvl.trend.gamesNote': 'Median over each game’s last rounds (up to 12), any session type. Lower is faster.',
+    'lvl.trend.faster': '{ms} faster',
+    'lvl.trend.slower': '{ms} slower',
+    'lvl.trend.same': 'No change',
+    'lvl.trend.none': 'Trends appear after a couple of sessions.',
     'lvl.change': 'Since your last test',
     'lvl.history': 'Past tests',
     'lvl.noteTitle': 'Good to know',
     'lvl.note':
       'Tiers are fixed levels of difficulty set by the app, not a ranking against other people. Names like “Athlete” and “Elite” have not been validated against real athletes. Results depend on your phone, so retake the test after changing phones.',
+    'lvl.note2':
+      'The index covers only the games tested so far, so it can shift when new games join the test.',
 
     // settings
     'set.title': 'Settings',
@@ -121,6 +149,12 @@ registerStrings({
     'set.on': 'On',
     'set.off': 'Off',
     'set.hand': 'Main hand',
+    'set.strobe': 'Strobe mode',
+    'set.strobe.body':
+      'The target fades out and back about twice a second, so you act on less visual information. Training rounds only, never the level test. Evidence for a benefit is limited.',
+    'set.strobe.games': 'Available in: {games}.',
+    'set.strobe.warn':
+      'Turn it off if it feels uncomfortable. Do not use it if you have a history of seizures or photosensitive epilepsy.',
     'set.tutorials': 'Replay tutorials',
     'set.tutorialsDone': 'Tutorials will show again before each game.',
     'set.baseline': 'Redo baseline check',
@@ -134,10 +168,13 @@ registerStrings({
     'set.about.2': 'Evidence that this carries over to sport or daily life is limited.',
     'set.about.3': 'The eye warm-up is only for comfort. Eye exercises do not fix nearsightedness.',
     'set.about.4': 'Times measured on a phone include the phone’s own delay, so compare yourself with yourself.',
+    'set.about.5':
+      'Moving Gap is modelled on dynamic visual acuity tests. Track 3 follows multiple-object-tracking research, where transfer to sport is contested.',
+    'set.about.6':
+      'Side Flash follows useful-field-of-view training, where the evidence comes mainly from older adults.',
   },
 
   ko: {
-    'unit.s': '초',
     'scr.cancel': '취소',
 
     'onb.step': '{total}단계 중 {n}단계',
@@ -195,6 +232,7 @@ registerStrings({
     'intro.round': '라운드 {i}/{n}',
     'intro.train': '훈련 라운드',
     'intro.test': '레벨 테스트 라운드 (레벨에 반영돼요)',
+    'intro.strobe': '스트로브 켜짐',
 
     'home.index': '반응 지수',
     'home.start': '훈련 시작',
@@ -203,13 +241,24 @@ registerStrings({
     'home.due': '추천',
     'home.level': '내 레벨',
     'home.settings': '설정',
+    'home.practice': '연습',
+    'home.unlock.other': '훈련을 {n}번 더 하면 새 게임이 추가돼요',
     'home.lastTest': '마지막 테스트: {when}',
     'time.today': '오늘',
     'time.daysAgo.other': '{n}일 전',
     'tier.toNext.other': '다음 등급까지 {n}점',
     'tier.top': '가장 높은 등급이에요',
 
+    'prac.title': '게임 연습',
+    'prac.intro': '연습은 게임 하나를 약 75초 동안 해요. 공식 레벨은 바뀌지 않아요.',
+    'prac.core': '기본 게임',
+    'prac.more': '추가 게임',
+    'prac.lv': 'Lv {n}',
+    'prac.new': '새 게임',
+
     'res.title': '이번 훈련 결과',
+    'res.titlePractice': '연습 결과',
+    'res.practiceNote': '연습은 공식 레벨에 영향을 주지 않아요.',
     'res.hits': '성공',
     'res.rt': '반응 속도 (중앙값)',
     'res.acc': '정확도',
@@ -225,19 +274,31 @@ registerStrings({
 
     'lvl.introFirst.title': '시작 레벨을 알아볼게요',
     'lvl.intro.title': '레벨 테스트',
-    'lvl.intro.1': '게임 3개, 각각 약 1분이에요.',
-    'lvl.intro.2': '매번 같은 조건이라 결과를 서로 비교할 수 있어요.',
-    'lvl.intro.3': '컨디션이 좋을 때 하세요. 먼저 눈 풀기를 해요.',
+    'lvl.intro.games.other': '게임 {n}개, 각각 약 1분이에요.',
+    'lvl.intro.time.other': '눈 풀기까지 합쳐 모두 약 {n}분 걸려요.',
+    'lvl.intro.same': '매번 같은 조건이라 결과를 서로 비교할 수 있어요.',
+    'lvl.intro.rest': '컨디션이 좋을 때 하세요.',
     'lvl.title': '내 레벨',
     'lvl.games': '게임별 레벨',
     'lvl.scale': '1–10단계',
     'lvl.strongest': '가장 강함',
     'lvl.weakest': '가장 약함',
+    'lvl.notTested': '아직 테스트 전이에요',
+    'lvl.moreGames': '훈련을 몇 번 하면 게임이 더 늘어나고, 레벨 테스트에도 함께 들어가요.',
+    'lvl.trends': '추세',
+    'lvl.trend.index': '테스트별 반응 지수',
+    'lvl.trend.games': '게임별 반응 시간',
+    'lvl.trend.gamesNote': '게임마다 최근 라운드 최대 12개의 중앙값이에요. 훈련과 테스트 기록을 모두 포함해요. 숫자가 낮을수록 빨라요.',
+    'lvl.trend.faster': '{ms} 빨라졌어요',
+    'lvl.trend.slower': '{ms} 느려졌어요',
+    'lvl.trend.same': '변화 없어요',
+    'lvl.trend.none': '훈련을 몇 번 하고 나면 추세가 여기에 나타나요.',
     'lvl.change': '지난 테스트 이후',
     'lvl.history': '지난 테스트',
     'lvl.noteTitle': '알아두세요',
     'lvl.note':
       '등급은 앱이 정한 고정 난이도 구간이며, 다른 사람과 비교한 순위가 아니에요. “선수급”, “엘리트” 같은 이름도 실제 선수와 비교해 검증한 것은 아니에요. 결과는 휴대폰에 따라 달라지므로, 폰을 바꾸면 테스트를 다시 해 주세요.',
+    'lvl.note2': '반응 지수는 지금까지 테스트한 게임만 반영해요. 새 게임이 테스트에 추가되면 지수가 달라질 수 있어요.',
 
     'set.title': '설정',
     'set.language': '언어',
@@ -245,6 +306,11 @@ registerStrings({
     'set.on': '켜짐',
     'set.off': '꺼짐',
     'set.hand': '주로 쓰는 손',
+    'set.strobe': '스트로브 모드',
+    'set.strobe.body':
+      '타깃이 1초에 두 번쯤 사라졌다 나타나서, 적은 시각 정보로 반응하게 돼요. 훈련 라운드에만 적용되고 레벨 테스트에는 쓰이지 않아요. 효과에 대한 근거는 아직 제한적이에요.',
+    'set.strobe.games': '사용할 수 있는 게임: {games}',
+    'set.strobe.warn': '불편하면 끄세요. 발작이나 광과민성 간질을 겪은 적이 있다면 사용하지 마세요.',
     'set.tutorials': '튜토리얼 다시 보기',
     'set.tutorialsDone': '다음 게임부터 튜토리얼이 다시 나와요.',
     'set.baseline': '기준 측정 다시 하기',
@@ -258,10 +324,12 @@ registerStrings({
     'set.about.2': '스포츠나 일상생활로 이어진다는 근거는 아직 제한적이에요.',
     'set.about.3': '눈 풀기는 편안함을 위한 것이에요. 눈 운동으로 근시가 나아지지는 않아요.',
     'set.about.4': '휴대폰으로 잰 시간에는 기기 자체의 지연이 포함돼요. 다른 사람이 아니라 나 자신과 비교하세요.',
+    'set.about.5':
+      '무빙 갭은 동체시력 검사를 본떠 만들었어요. 트랙 3는 다중 물체 추적 연구를 바탕으로 하는데, 스포츠로 이어지는지는 의견이 갈려요.',
+    'set.about.6': '사이드 플래시는 유효 시야 훈련 연구를 바탕으로 해요. 이 분야의 근거는 주로 고령층 대상 연구에서 나왔어요.',
   },
 
   ru: {
-    'unit.s': 'с',
     'scr.cancel': 'Отмена',
 
     'onb.step': 'Шаг {n} из {total}',
@@ -322,6 +390,7 @@ registerStrings({
     'intro.round': 'Раунд {i} из {n}',
     'intro.train': 'Тренировочный раунд',
     'intro.test': 'Раунд теста уровня (влияет на ваш уровень)',
+    'intro.strobe': 'Строб включён',
 
     'home.index': 'Индекс реакции',
     'home.start': 'Начать тренировку',
@@ -330,6 +399,11 @@ registerStrings({
     'home.due': 'Пора',
     'home.level': 'Мой уровень',
     'home.settings': 'Настройки',
+    'home.practice': 'Практика',
+    'home.unlock.one': 'Ещё {n} тренировка — и появятся новые игры',
+    'home.unlock.few': 'Ещё {n} тренировки — и появятся новые игры',
+    'home.unlock.many': 'Ещё {n} тренировок — и появятся новые игры',
+    'home.unlock.other': 'Ещё {n} тренировки — и появятся новые игры',
     'home.lastTest': 'Последний тест: {when}',
     'time.today': 'сегодня',
     'time.daysAgo.one': '{n} день назад',
@@ -342,7 +416,16 @@ registerStrings({
     'tier.toNext.other': 'Ещё {n} балла до следующей категории',
     'tier.top': 'Это высшая категория',
 
+    'prac.title': 'Практика',
+    'prac.intro': 'Раунд практики — это одна игра, около 75 секунд. Он не меняет ваш официальный уровень.',
+    'prac.core': 'Основные игры',
+    'prac.more': 'Другие игры',
+    'prac.lv': 'Ур. {n}',
+    'prac.new': 'Новая',
+
     'res.title': 'Результаты тренировки',
+    'res.titlePractice': 'Результат практики',
+    'res.practiceNote': 'Практика не меняет ваш официальный уровень.',
     'res.hits': 'Попадания',
     'res.rt': 'Медианная реакция',
     'res.acc': 'Точность',
@@ -358,19 +441,38 @@ registerStrings({
 
     'lvl.introFirst.title': 'Определим ваш стартовый уровень',
     'lvl.intro.title': 'Тест уровня',
-    'lvl.intro.1': '3 игры, примерно по минуте каждая.',
-    'lvl.intro.2': 'Условия каждый раз одинаковые, поэтому результаты можно сравнивать.',
-    'lvl.intro.3': 'Проходите тест отдохнувшими. Сначала будет разминка для глаз.',
+    'lvl.intro.games.one': '{n} игра, примерно минута.',
+    'lvl.intro.games.few': '{n} игры, примерно по минуте каждая.',
+    'lvl.intro.games.many': '{n} игр, примерно по минуте каждая.',
+    'lvl.intro.games.other': '{n} игры, примерно по минуте каждая.',
+    'lvl.intro.time.one': 'Всего около {n} мин, включая разминку для глаз.',
+    'lvl.intro.time.few': 'Всего около {n} мин, включая разминку для глаз.',
+    'lvl.intro.time.many': 'Всего около {n} мин, включая разминку для глаз.',
+    'lvl.intro.time.other': 'Всего около {n} мин, включая разминку для глаз.',
+    'lvl.intro.same': 'Условия каждый раз одинаковые, поэтому результаты можно сравнивать.',
+    'lvl.intro.rest': 'Проходите тест, когда в хорошей форме и не устали.',
     'lvl.title': 'Мой уровень',
     'lvl.games': 'Уровень по играм',
     'lvl.scale': 'Шкала 1–10',
     'lvl.strongest': 'Сильнее всего',
     'lvl.weakest': 'Слабее всего',
+    'lvl.notTested': 'Ещё не проходили',
+    'lvl.moreGames': 'После нескольких тренировок в тест добавятся и другие игры.',
+    'lvl.trends': 'Динамика',
+    'lvl.trend.index': 'Индекс реакции по тестам',
+    'lvl.trend.games': 'Время реакции по играм',
+    'lvl.trend.gamesNote': 'Медиана за последние раунды каждой игры (до 12), любые тренировки и тесты. Чем меньше, тем быстрее.',
+    'lvl.trend.faster': 'быстрее на {ms}',
+    'lvl.trend.slower': 'медленнее на {ms}',
+    'lvl.trend.same': 'Без изменений',
+    'lvl.trend.none': 'Динамика появится после нескольких тренировок.',
     'lvl.change': 'С прошлого теста',
     'lvl.history': 'Прошлые тесты',
     'lvl.noteTitle': 'Важно знать',
     'lvl.note':
       'Категории — это фиксированные уровни сложности, заданные приложением, а не рейтинг среди других людей. Названия вроде «Спортсмен» и «Элита» не проверялись на реальных спортсменах. Результаты зависят от телефона, поэтому после смены телефона пройдите тест заново.',
+    'lvl.note2':
+      'Индекс учитывает только те игры, которые уже были в тесте, поэтому он может измениться, когда в тест добавятся новые игры.',
 
     'set.title': 'Настройки',
     'set.language': 'Язык',
@@ -378,6 +480,12 @@ registerStrings({
     'set.on': 'Вкл.',
     'set.off': 'Выкл.',
     'set.hand': 'Основная рука',
+    'set.strobe': 'Строб-режим',
+    'set.strobe.body':
+      'Цель примерно два раза в секунду исчезает и появляется снова, поэтому действовать приходится при меньшем объёме зрительной информации. Только в тренировочных раундах, в тесте уровня его нет. Данных о пользе пока немного.',
+    'set.strobe.games': 'Доступен в играх: {games}.',
+    'set.strobe.warn':
+      'Выключите режим, если он вызывает неприятные ощущения. Не используйте его, если у вас были судорожные припадки или есть фоточувствительная эпилепсия.',
     'set.tutorials': 'Показать обучение снова',
     'set.tutorialsDone': 'Обучение снова появится перед играми.',
     'set.baseline': 'Повторить проверку касания',
@@ -391,5 +499,9 @@ registerStrings({
     'set.about.2': 'Данных о том, что это переносится на спорт или повседневную жизнь, пока немного.',
     'set.about.3': 'Разминка нужна только для комфорта. Упражнения для глаз не лечат близорукость.',
     'set.about.4': 'Время, измеренное на телефоне, включает задержку самого устройства, поэтому сравнивайте себя с собой.',
+    'set.about.5':
+      'Игра «Летящее кольцо» построена по образцу тестов динамической остроты зрения. «Следи за тремя» опирается на исследования слежения за несколькими объектами; перенос этого навыка на спорт остаётся спорным.',
+    'set.about.6':
+      '«Боковая вспышка» опирается на тренировку полезного поля зрения; данные в основном получены на пожилых людях.',
   },
 });

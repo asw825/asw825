@@ -1,6 +1,7 @@
 import './screens.css';
 import type { Hand } from '../core/storage';
 import { resetAll, save, state } from '../core/storage';
+import { GAMES } from '../games';
 import { fmtMs, getLang, LANG_NAMES, LANGS, setLang, t, type Lang } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
 import { calibration } from './calibration';
@@ -88,6 +89,26 @@ function view(root: HTMLElement, scroll0: number, note0: boolean, remember: (scr
             ),
           ),
         ),
+        section(
+          t('set.strobe'),
+          h(
+            'div',
+            { class: 'choice-grid cols-2' },
+            choice(t('set.on'), state.strobe, () => {
+              state.strobe = true;
+              save();
+              render();
+            }),
+            choice(t('set.off'), !state.strobe, () => {
+              state.strobe = false;
+              save();
+              render();
+            }),
+          ),
+          h('p', { class: 'small', style: { margin: 0 } }, t('set.strobe.body')),
+          h('p', { class: 'small', style: { margin: 0 } }, t('set.strobe.games', { games: GAMES.filter((g) => g.supportsStrobe).map((g) => t(g.nameKey)).join(', ') })),
+          h('p', { class: 'small warn-text', style: { margin: 0 } }, t('set.strobe.warn')),
+        ),
         h(
           'div',
           { class: 'card stack' },
@@ -116,7 +137,7 @@ function view(root: HTMLElement, scroll0: number, note0: boolean, remember: (scr
           'div',
           { class: 'card stack about' },
           h('h2', { class: 'sec-title' }, t('set.about')),
-          [1, 2, 3, 4].map((n) => h('p', null, t(`set.about.${n}`))),
+          [1, 2, 3, 4, 5, 6].map((n) => h('p', null, t(`set.about.${n}`))),
         ),
         button(
           t('set.reset'),

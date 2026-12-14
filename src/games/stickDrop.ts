@@ -1,5 +1,6 @@
 import { buildResult } from '../core/scoring';
 import { staircaseFor } from '../core/staircase';
+import { strobeAlpha } from '../core/strobe';
 import { ANTICIPATION_MS, clamp, lerp, randRange } from '../core/timing';
 import { theme } from '../ui/theme';
 import { Effects } from './draw';
@@ -253,7 +254,7 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
         } else if (s.state === 'hang') {
           drawStick(ctx, s.x, hangY, false, 1, wobbleAngle(s, now));
         } else {
-          drawStick(ctx, s.x, topAt(s, now), true, 1, 0);
+          drawStick(ctx, s.x, topAt(s, now), true, cfg.strobe ? strobeAlpha(now) : 1, 0);
         }
       }
       // caught: fading ghost + distance marker
@@ -299,5 +300,6 @@ export const stickDrop: GameDef = {
   id: 'stickDrop',
   nameKey: 'game.stickDrop.name',
   tutorialKeys: ['game.stickDrop.tut1', 'game.stickDrop.tut2', 'game.stickDrop.tut3'],
+  supportsStrobe: true,
   create,
 };

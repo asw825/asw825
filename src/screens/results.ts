@@ -15,8 +15,12 @@ function stat(label: string, value: string): HTMLElement {
   return h('div', null, h('div', { class: 'stat-v' }, value), h('div', { class: 'stat-l' }, label));
 }
 
+const DASH = '–';
+const fin = (n: number | null | undefined): n is number => n != null && Number.isFinite(n);
+
 function vsBest(r: GameResult, prev: number | null | undefined): HTMLElement | null {
   const now = r.medianRtMs;
+  if (r.trials.length === 0) return null;
   if (prev == null) return h('div', { class: 'pb up' }, t('res.first'));
   if (now == null) return null;
   const diff = Math.round(now) - Math.round(prev);
@@ -25,27 +29,29 @@ function vsBest(r: GameResult, prev: number | null | undefined): HTMLElement | n
   return h('div', { class: 'pb' }, t('res.offBest', { best: fmtMs(prev), diff: fmtMs(diff) }));
 }
 
-/** After a training session: per-game stats, change vs personal best, then a rest reminder. */
+/** After a training session (3 games) or a practice round (1 game): per-game stats, change vs personal best, then a rest reminder. */
 export function results(root: HTMLElement, summary: TrainSummary): Promise<void> {
   return new Promise<void>((resolve) => {
     let timer = 0;
 
-    const cards = summary.results.map((r) =>
-      h(
+    const single = summary.results.length === 1;
+    const cards = summary.results.map((r) => {
+      const empty = r.trials.length === 0;
+      return h(
         'div',
         { class: 'card game-card' },
         h('h2', null, t(`game.${r.gameId}.name`)),
         h(
           'div',
           { class: 'stat-grid' },
-          stat(t('res.hits'), fmtNum(r.hits)),
-          stat(t('res.rt'), fmtMs(r.medianRtMs)),
-          stat(t('res.acc'), fmtPct(r.accuracy)),
-          stat(t('res.level'), fmtNum(r.levelReached, 1)),
+          stat(t('res.hits'), empty || !fin(r.hits) ? DASH : fmtNum(r.hits)),
+          stat(t('res.rt'), empty || !fin(r.medianRtMs) ? DASH : fmtMs(r.medianRtMs)),
+          stat(t('res.acc'), empty || !fin(r.accuracy) ? DASH : fmtPct(r.accuracy)),
+          stat(t('res.level'), empty || !fin(r.levelReached) ? DASH : fmtNum(r.levelReached, 1)),
         ),
         vsBest(r, summary.previousBest[r.gameId]),
-      ),
-    );
+      );
+    });
 
     const timerBox = h('div');
     const startBtn = button(t('res.restStart'), () => startTimer(), 'ghost');
@@ -68,7 +74,12 @@ export function results(root: HTMLElement, summary: TrainSummary): Promise<void>
     mount(
       root,
       screen(
-        [h('h1', { class: 'title' }, t('res.title')), ...cards, restCard],
+        [
+          h('h1', { class: 'title' }, t(single ? 'res.titlePractice' : 'res.title')),
+          ...cards,
+          single ? h('p', { class: 'small', style: { margin: 0 } }, t('res.practiceNote')) : null,
+          restCard,
+        ],
         [
           button(t('common.done'), () => {
             clearInterval(timer);

@@ -1,5 +1,5 @@
 import './screens.css';
-import type { SessionKind } from '../core/storage';
+import { state, type SessionKind } from '../core/storage';
 import type { GameDef } from '../games/types';
 import { runGame } from '../games/runner';
 import { t } from '../i18n';
@@ -61,7 +61,12 @@ export function gameIntro(
           h(
             'div',
             { class: 'card hero-card' },
-            h('p', { class: 'eyebrow' }, t('intro.round', { i: index + 1, n: total })),
+            h(
+              'div',
+              { class: 'row between' },
+              h('p', { class: 'eyebrow' }, t('intro.round', { i: index + 1, n: total })),
+              state.strobe && def.supportsStrobe && kind === 'train' ? h('span', { class: 'badge warn' }, t('intro.strobe')) : null,
+            ),
             h('h1', { class: 'title' }, t(def.nameKey)),
             def.tutorialKeys.length ? h('p', { class: 'lead' }, t(def.tutorialKeys[0])) : null,
             h('p', { class: 'small', style: { margin: 0 } }, t(kind === 'test' ? 'intro.test' : 'intro.train')),

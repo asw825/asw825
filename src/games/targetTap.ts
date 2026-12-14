@@ -1,5 +1,6 @@
 import { buildResult } from '../core/scoring';
 import { staircaseFor } from '../core/staircase';
+import { strobeAlpha } from '../core/strobe';
 import { ANTICIPATION_MS, clamp, lerp, randRange } from '../core/timing';
 import { theme } from '../ui/theme';
 import { Effects, hitRadius } from './draw';
@@ -216,6 +217,8 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
         const age = now - d.onset;
         const left = clamp(1 - age / d.life, 0, 1);
         const pop = clamp(age / 90, 0, 1);
+        const sa = cfg.strobe ? strobeAlpha(now) : 1;
+        ctx.globalAlpha = sa;
         const r = d.r * (0.6 + 0.4 * pop);
         ctx.save();
         ctx.shadowColor = theme.go;
@@ -231,7 +234,7 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
         ctx.fill();
         // shrinking ring: closes onto the dot as time runs out
         ctx.strokeStyle = left < 0.3 ? theme.warn : theme.go;
-        ctx.globalAlpha = 0.85;
+        ctx.globalAlpha = 0.85 * sa;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(dx, dy, d.r + 4 + d.r * 1.1 * left, 0, Math.PI * 2);
@@ -251,5 +254,6 @@ export const targetTap: GameDef = {
   id: 'targetTap',
   nameKey: 'game.targetTap.name',
   tutorialKeys: ['game.targetTap.tut1', 'game.targetTap.tut2', 'game.targetTap.tut3'],
+  supportsStrobe: true,
   create,
 };

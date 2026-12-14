@@ -51,7 +51,7 @@ export function fmtNum(n: number, digits = 0): string {
   return new Intl.NumberFormat(current, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }
 
-/** Milliseconds as a localized string with unit, e.g. "312 ms". */
-export const fmtMs = (ms: number | null): string => (ms == null ? '–' : `${fmtNum(Math.round(ms))} ${t('unit.ms')}`);
+/** Milliseconds as a localized string with unit, e.g. "312 ms" (non-breaking space, so it never wraps). */
+export const fmtMs = (ms: number | null): string => (ms == null ? '–' : `${fmtNum(Math.round(ms))}\u00a0${t('unit.ms')}`);
 
 export const fmtPct = (ratio: number): string => `${fmtNum(Math.round(ratio * 100))}%`;

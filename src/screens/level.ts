@@ -2,22 +2,31 @@ import './screens.css';
 import { reactionIndex, type Levels } from '../core/level';
 import { state } from '../core/storage';
 import { GAMES } from '../games';
-import { fmtNum, getLang, t } from '../i18n';
+import { extrasUnlocked } from '../games/session';
+import type { GameDef } from '../games/types';
+import { fmtMs, fmtNum, getLang, t, tn } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
+import { lineChart } from './charts';
 import { signed, tierCard } from './util';
 
 /**
- * Explains the level test before it starts (3 games, about 3 minutes).
+ * Explains the level test before it starts (how many games, roughly how long).
  * The first (placement) test cannot be cancelled. Resolves false if the player backs out.
  */
-export function testIntro(root: HTMLElement, first: boolean, _rounds: number): Promise<boolean> {
+export function testIntro(root: HTMLElement, first: boolean, rounds: number): Promise<boolean> {
+  // About a minute per game, plus about a minute of eye warm-up.
+  const minutes = Math.round(rounds + 1);
   return new Promise<boolean>((resolve) => {
     mount(
       root,
       screen(
         [
           h('h1', { class: 'title' }, t(first ? 'lvl.introFirst.title' : 'lvl.intro.title')),
-          h('ul', { class: 'bullets plain' }, [1, 2, 3].map((n) => h('li', null, t(`lvl.intro.${n}`)))),
+          h(
+            'ul',
+            { class: 'bullets plain' },
+            [tn('lvl.intro.games', rounds), tn('lvl.intro.time', minutes), t('lvl.intro.same'), t('lvl.intro.rest')].map((line) => h('li', null, line)),
+          ),
         ],
         [button(t('common.start'), () => resolve(true)), first ? null : button(t('common.back'), () => resolve(false), 'ghost')].filter(
           (b): b is HTMLButtonElement => b != null,
@@ -25,6 +34,83 @@ export function testIntro(root: HTMLElement, first: boolean, _rounds: number): P
       ),
     );
   });
+}
+
+const MAX_POINTS = 12;
+
+/** Median reaction times (oldest first) of a game's last results, from any kind of session. */
+function rtSeries(def: GameDef): number[] {
+  const out: number[] = [];
+  for (const s of state.history) for (const r of s.results) if (r.gameId === def.id && r.medianRtMs != null && Number.isFinite(r.medianRtMs)) out.push(r.medianRtMs);
+  return out.slice(-MAX_POINTS);
+}
+
+const shortDate = (at: number) => new Date(at).toLocaleDateString(getLang(), { month: 'short', day: 'numeric' });
+
+function gameTrend(def: GameDef, rts: number[]): HTMLElement {
+  const first = rts[0];
+  const last = rts[rts.length - 1];
+  const diff = Math.round(last) - Math.round(first);
+  const dir =
+    diff < 0
+      ? h('span', { class: 'trend-dir up' }, h('span', { 'aria-hidden': 'true' }, '↓ '), t('lvl.trend.faster', { ms: fmtMs(-diff) }))
+      : diff > 0
+        ? h('span', { class: 'trend-dir slow' }, h('span', { 'aria-hidden': 'true' }, '↑ '), t('lvl.trend.slower', { ms: fmtMs(diff) }))
+        : h('span', { class: 'trend-dir' }, t('lvl.trend.same'));
+  const name = t(def.nameKey);
+  return h(
+    'div',
+    { class: 'trend' },
+    h('div', { class: 'lv-head' }, h('span', { class: 'lv-name' }, name), h('span', { class: 'lv-val' }, fmtMs(last))),
+    dir,
+    lineChart({
+      values: rts,
+      height: 70,
+      fmt: (v) => fmtNum(Math.round(v)),
+      minSpan: 1,
+      label: `${name}: ${fmtMs(last)}`,
+    }),
+  );
+}
+
+/** Trends card: Reaction Index across tests, and each game's reaction time (when there is enough data). */
+function trendsCard(): HTMLElement {
+  const tests = state.history.filter((s) => s.kind === 'test' && s.index != null);
+  const parts: HTMLElement[] = [];
+  if (tests.length >= 2) {
+    const values = tests.slice(-MAX_POINTS).map((s) => s.index as number);
+    const shown = tests.slice(-MAX_POINTS);
+    parts.push(
+      h(
+        'div',
+        { class: 'trend' },
+        h('h3', { class: 'trend-title' }, t('lvl.trend.index')),
+        lineChart({
+          values,
+          height: 140,
+          fmt: (v) => fmtNum(Math.round(v)),
+          lastLabel: true,
+          minSpan: 1,
+          xLabels: [shortDate(shown[0].at), shortDate(shown[shown.length - 1].at)],
+          label: t('lvl.trend.index'),
+        }),
+      ),
+    );
+  }
+  const perGame = GAMES.map((g) => ({ g, rts: rtSeries(g) })).filter((x) => x.rts.length >= 2);
+  if (perGame.length) {
+    parts.push(
+      h('h3', { class: 'trend-title' }, t('lvl.trend.games')),
+      h('p', { class: 'small', style: { margin: 0 } }, t('lvl.trend.gamesNote')),
+      ...perGame.map((x) => gameTrend(x.g, x.rts)),
+    );
+  }
+  return h(
+    'div',
+    { class: 'card stack' },
+    h('h2', { class: 'sec-title' }, t('lvl.trends')),
+    parts.length ? parts : h('p', { class: 'small', style: { margin: 0 } }, t('lvl.trend.none')),
+  );
 }
 
 const deltaClass = (d: number) => (d > 0 ? 'up' : d < 0 ? 'down' : 'small');
@@ -49,12 +135,16 @@ export function levelScreen(root: HTMLElement, before?: { index: number; levels:
       );
     }
 
-    const rows = GAMES.map((g) => {
+    const unlocked = extrasUnlocked();
+    const shownGames = GAMES.filter((g) => state.levels[g.id] != null || unlocked);
+    const rows = shownGames.map((g) => {
       const lv = state.levels[g.id];
+      if (lv == null)
+        return h('div', { class: 'lv-row is-muted' }, h('div', { class: 'lv-head' }, h('span', { class: 'lv-name' }, t(g.nameKey)), h('span', { class: 'lv-val small' }, t('lvl.notTested'))));
       const prev = before?.levels[g.id];
       const d = lv != null && prev != null ? lv - prev : null;
       const showD = d != null && Math.abs(d) >= 0.05;
-      const pct = lv == null ? 0 : Math.round(((Math.min(10, Math.max(1, lv)) - 1) / 9) * 100);
+      const pct = Math.round(((Math.min(10, Math.max(1, lv)) - 1) / 9) * 100);
       return h(
         'div',
         { class: 'lv-row' },
@@ -71,7 +161,7 @@ export function levelScreen(root: HTMLElement, before?: { index: number; levels:
           h(
             'span',
             { class: 'lv-val' },
-            lv == null ? '–' : fmtNum(lv, 1),
+            fmtNum(lv, 1),
             showD ? h('span', { class: `lv-delta ${deltaClass(d)}` }, signed(d, 1)) : null,
           ),
         ),
@@ -101,9 +191,10 @@ export function levelScreen(root: HTMLElement, before?: { index: number; levels:
         [
           h('h1', { class: 'title' }, t('lvl.title')),
           hero,
-          h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', { class: 'sec-title' }, t('lvl.games')), h('span', { class: 'small' }, t('lvl.scale'))), rows),
+          h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', { class: 'sec-title' }, t('lvl.games')), h('span', { class: 'small' }, t('lvl.scale'))), rows, unlocked ? null : h('p', { class: 'small', style: { margin: 0 } }, t('lvl.moreGames'))),
+          trendsCard(),
           history,
-          h('div', { class: 'card note-card' }, h('h3', null, t('lvl.noteTitle')), h('p', null, t('lvl.note'))),
+          h('div', { class: 'card note-card' }, h('h3', null, t('lvl.noteTitle')), h('p', null, t('lvl.note')), h('p', null, t('lvl.note2'))),
         ],
         [button(t('common.done'), resolve)],
       ),
