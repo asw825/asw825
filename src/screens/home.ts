@@ -1,4 +1,5 @@
 import './screens.css';
+import '../i18n/animals';
 import { reactionIndex } from '../core/level';
 import { lastTest, state, testDue } from '../core/storage';
 import { extrasUnlocked, fullTrainingSessions, UNLOCK_AFTER_SESSIONS } from '../games/session';
@@ -6,7 +7,7 @@ import { t, tn } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
 import { stackButton, tierCard } from './util';
 
-export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings';
+export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings' | 'animals';
 
 /** Home: current tier and index, start training, level test (badge when due), practice, level details, settings. */
 export function home(root: HTMLElement): Promise<HomeAction> {
@@ -21,7 +22,21 @@ export function home(root: HTMLElement): Promise<HomeAction> {
     mount(
       root,
       screen(
-        [h('h1', { class: 'app-name' }, t('app.name')), tierCard(index)],
+        [
+          h('h1', { class: 'app-name' }, t('app.name')),
+          tierCard(index),
+          h(
+            'button',
+            { class: 'card home-link', type: 'button', onclick: () => resolve('animals') },
+            h(
+              'span',
+              { class: 'home-link-main' },
+              h('span', { class: 'home-link-title' }, t('ani.link')),
+              h('span', { class: 'small' }, t('ani.linkSub')),
+            ),
+            h('span', { class: 'home-link-arrow', 'aria-hidden': 'true' }, '›'),
+          ),
+        ],
         [
           stackButton([t('home.start')], t('home.startSub'), () => resolve('train')),
           extrasUnlocked() ? null : h('p', { class: 'small hint' }, tn('home.unlock', Math.max(1, UNLOCK_AFTER_SESSIONS - fullTrainingSessions()))),

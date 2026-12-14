@@ -13,6 +13,7 @@ import { sessionGames, testGames } from './games/session';
 import { runGame } from './games/runner';
 import type { GameConfig, GameDef, GameId, GameResult } from './games/types';
 import { detectLang, setLang } from './i18n';
+import { animals } from './screens/animals';
 import { calibration } from './screens/calibration';
 import { home } from './screens/home';
 import { levelScreen, testIntro } from './screens/level';
@@ -115,6 +116,7 @@ async function main(): Promise<void> {
     if (action === 'train') await trainSession();
     else if (action === 'test') await testSession(false);
     else if (action === 'level') await levelScreen(root);
+    else if (action === 'animals') await animals(root);
     else if (action === 'practice') {
       const id = await practice(root);
       if (id) await trainSession(id);

@@ -157,3 +157,17 @@ textarea { -webkit-user-select: text; user-select: text; }
   background: var(--bg); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere;
 }
 .data-box:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* "How fast do animals see?" */
+.ani-row { display: flex; flex-direction: column; gap: 5px; }
+.ani-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ani-name { font-size: 15px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ani-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+.ani-track { height: 10px; }
+.ani-fill { height: 100%; min-width: 4px; border-radius: 0 4px 4px 0; background: #6f8199; }
+.ani-row.is-human .ani-fill { background: var(--go); }
+.ani-you { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--go); }
+.home-link { text-align: left; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; font: inherit; color: var(--text); cursor: pointer; min-height: 56px; }
+.home-link-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home-link-title { font-weight: 700; }
+.home-link-arrow { color: var(--dim); font-size: 20px; flex: none; }
