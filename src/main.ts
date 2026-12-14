@@ -1,0 +1,114 @@
+import './styles.css';
+import './i18n/common';
+import './i18n/games';
+import './i18n/screens';
+
+import { reactionIndex } from './core/level';
+import { bestRt, save, state, strip, type SessionKind } from './core/storage';
+import { clamp } from './core/timing';
+import { GAMES } from './games';
+import { runGame } from './games/runner';
+import type { GameConfig, GameDef, GameId, GameResult } from './games/types';
+import { detectLang, setLang } from './i18n';
+import { calibration } from './screens/calibration';
+import { home } from './screens/home';
+import { levelScreen, testIntro } from './screens/level';
+import { onboarding } from './screens/onboarding';
+import { results } from './screens/results';
+import { settings } from './screens/settings';
+import { gameIntro, tutorial } from './screens/tutorial';
+import { warmup } from './screens/warmup';
+
+const root = document.getElementById('app')!;
+
+const TEST_MS = 60_000;
+const TRAIN_MS = 75_000;
+const DEFAULT_LEVEL = 3;
+/** Warm-up cannot be skipped for the first few sessions. */
+const FORCED_WARMUPS = 3;
+
+function roundConfig(def: GameDef, kind: SessionKind): GameConfig {
+  const known = state.trainLevels[def.id] ?? state.levels[def.id];
+  if (kind === 'test')
+    // Start a little below where training has got to, so the test climbs to the real level.
+    return { mode: 'test', durationMs: TEST_MS, startLevel: Math.max(DEFAULT_LEVEL, (known ?? DEFAULT_LEVEL) - 1) };
+  return { mode: 'train', durationMs: TRAIN_MS, startLevel: clamp((known ?? DEFAULT_LEVEL) - 0.5, 1, 10) };
+}
+
+/** Plays every game once. Returns null if the player quit part-way. */
+async function playGames(kind: SessionKind): Promise<GameResult[] | null> {
+  const out: GameResult[] = [];
+  for (let i = 0; i < GAMES.length; i++) {
+    const def = GAMES[i];
+    if (!state.tutorialsSeen.includes(def.id)) {
+      await tutorial(root, def);
+      state.tutorialsSeen.push(def.id);
+      save();
+    }
+    await gameIntro(root, def, i, GAMES.length, kind);
+    const res = await runGame(root, def, roundConfig(def, kind));
+    if (!res) return null;
+    out.push(res);
+  }
+  return out;
+}
+
+async function doWarmup(): Promise<void> {
+  await warmup(root, { skippable: state.warmupsDone >= FORCED_WARMUPS });
+  state.warmupsDone += 1;
+  save();
+}
+
+async function trainSession(): Promise<void> {
+  await doWarmup();
+  const previousBest = Object.fromEntries(GAMES.map((g) => [g.id, bestRt(g.id)])) as Record<GameId, number | null>;
+  const res = await playGames('train');
+  if (!res) return;
+  for (const r of res) state.trainLevels[r.gameId] = r.levelReached;
+  state.history.push({ at: Date.now(), kind: 'train', results: res.map(strip) });
+  save();
+  await results(root, { results: res, previousBest });
+}
+
+async function testSession(first: boolean): Promise<void> {
+  if (!(await testIntro(root, first))) return;
+  await doWarmup();
+  const res = await playGames('test');
+  if (!res) return;
+  const before = { index: reactionIndex(state.levels), levels: { ...state.levels } };
+  for (const r of res) {
+    state.levels[r.gameId] = r.levelReached;
+    state.trainLevels[r.gameId] = r.levelReached;
+  }
+  state.history.push({ at: Date.now(), kind: 'test', results: res.map(strip), index: reactionIndex(state.levels) });
+  save();
+  await levelScreen(root, first ? undefined : before);
+}
+
+async function main(): Promise<void> {
+  setLang(state.lang ?? detectLang());
+
+  if (!state.onboarded) {
+    await onboarding(root);
+    state.baselineMs = await calibration(root);
+    state.onboarded = true;
+    save();
+  }
+  // Placement: until a first test is completed, home is not reachable.
+  while (Object.keys(state.levels).length === 0) await testSession(true);
+
+  for (;;) {
+    const action = await home(root);
+    if (action === 'train') await trainSession();
+    else if (action === 'test') await testSession(false);
+    else if (action === 'level') await levelScreen(root);
+    else await settings(root);
+  }
+}
+
+// Offline support when served from a normal host (not available inside sandboxed frames).
+if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+void main();
