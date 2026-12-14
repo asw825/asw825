@@ -145,3 +145,31 @@
 
 /* settings */
 .warn-text { color: var(--warn); }
+
+/* evidence screen */
+.ev-lead { margin: 0; font-size: 16px; line-height: 1.5; }
+.ev-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.str { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.sdot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--dim); }
+.str-strong .sdot { background: var(--go); }
+.str-moderate .sdot { background: var(--accent2); }
+.str-limited .sdot { background: var(--warn); }
+.ev-card { gap: 8px; }
+.ev-card p { margin: 0; }
+.ev-rel { font-size: 13px; color: var(--accent2); font-weight: 600; }
+.ev-body { font-size: 15px; line-height: 1.5; }
+.ev-str { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ev-q { font-size: 13px; color: var(--dim); }
+.ev-refs { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.4; color: var(--dim); }
+.ev-note { margin: 0; line-height: 1.5; padding-bottom: 8px; }
+.go-text { color: var(--go); }
+.err-text { color: var(--stop); }
+
+/* pasted-data boxes: the app disables text selection globally, but these must allow it */
+textarea { -webkit-user-select: text; user-select: text; }
+.data-box {
+  width: 100%; box-sizing: border-box; min-height: 120px; resize: none; padding: 10px 12px;
+  font: inherit; font-size: 16px; line-height: 1.35; text-align: left; color: var(--text);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; overflow-wrap: anywhere;
+}
+.data-box:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
