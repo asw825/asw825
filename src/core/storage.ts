@@ -1,6 +1,6 @@
 import type { GameId, GameResult } from '../games/types';
 import type { Lang } from '../i18n';
-import { TEST_INTERVAL_DAYS, type Levels } from './level';
+import { reactionIndex, tierOf, type Levels, type Tier } from './level';
 
 export type Hand = 'right' | 'left';
 export type AgeBand = 'u20' | '20s' | '30s' | '40s' | '50s' | '60p';
@@ -15,6 +15,10 @@ export interface SessionRecord {
   results: StoredResult[];
   /** Reaction Index after this session; only set for tests. */
   index?: number;
+  /** Official tier after this exam; only set for tests. */
+  tier?: Tier;
+  /** True for the first (placement) exam. */
+  placement?: boolean;
 }
 
 export interface AppState {
@@ -29,8 +33,12 @@ export interface AppState {
   strobe: boolean;
   /** Median simple tap reaction on this device, from calibration. */
   baselineMs: number | null;
-  /** Official levels: change only through the level test. */
+  /** Official levels: change only through the weekly exam. */
   levels: Levels;
+  /** Official tier: changes only through the weekly exam (null until the placement exam). */
+  tier: Tier | null;
+  /** Exams in a row scored below the current tier (see core/exam). */
+  strikes: number;
   /** Where training difficulty starts next time; follows the staircase. */
   trainLevels: Levels;
   tutorialsSeen: GameId[];
@@ -52,16 +60,24 @@ const defaults = (): AppState => ({
   strobe: false,
   baselineMs: null,
   levels: {},
+  tier: null,
+  strikes: 0,
   trainLevels: {},
   tutorialsSeen: [],
   warmupsDone: 0,
   history: [],
 });
 
+/** Data saved before tiers were stored: derive the tier from the levels already earned. */
+function migrate(s: AppState): AppState {
+  if (s.tier == null && Object.keys(s.levels).length > 0) s.tier = tierOf(reactionIndex(s.levels));
+  return s;
+}
+
 function read(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...defaults(), ...(JSON.parse(raw) as Partial<AppState>) };
+    if (raw) return migrate({ ...defaults(), ...(JSON.parse(raw) as Partial<AppState>) });
   } catch {
     // Storage can be unavailable (private mode, sandboxed frame): run in memory.
   }
@@ -105,7 +121,7 @@ export function importState(text: string): boolean {
   }
   if (!data || typeof data !== 'object' || data.version !== 1 || !Array.isArray(data.history) || typeof data.levels !== 'object')
     return false;
-  Object.assign(state, defaults(), data);
+  Object.assign(state, migrate({ ...defaults(), ...data } as AppState));
   save();
   return true;
 }
@@ -121,11 +137,6 @@ export const lastTest = (): SessionRecord | undefined =>
 /** The test before the latest one, for showing change. */
 export const previousTest = (): SessionRecord | undefined =>
   state.history.filter((s) => s.kind === 'test').slice(-2, -1)[0];
-
-export function testDue(nowMs = Date.now()): boolean {
-  const t = lastTest();
-  return !t || nowMs - t.at >= TEST_INTERVAL_DAYS * 86_400_000;
-}
 
 /** Best (lowest) median reaction time recorded for a game, across all sessions. */
 export function bestRt(gameId: GameId): number | null {

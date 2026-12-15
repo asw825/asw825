@@ -48,5 +48,3 @@ export function pointsToNextTier(index: number): number | null {
 
 /** i18n key of a tier name, e.g. tier.3 */
 export const tierKey = (tier: Tier) => `tier.${tier}`;
-
-export const TEST_INTERVAL_DAYS = 14;

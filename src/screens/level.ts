@@ -1,5 +1,7 @@
 import './screens.css';
-import { reactionIndex, type Levels } from '../core/level';
+import '../i18n/exam';
+import type { ExamOutcome } from '../core/exam';
+import { reactionIndex, tierKey, type Levels, type Tier } from '../core/level';
 import { state } from '../core/storage';
 import { GAMES } from '../games';
 import { extrasUnlocked } from '../games/session';
@@ -9,24 +11,33 @@ import { button, h, mount, screen } from '../ui/dom';
 import { lineChart } from './charts';
 import { signed, tierCard } from './util';
 
+/** Rounds run 45–60 s, plus about half a minute of eye warm-up. */
+export const examMinutes = (rounds: number): number => Math.max(1, Math.round(rounds * 0.85 + 0.5));
+
 /**
- * Explains the level test before it starts (how many games, roughly how long).
- * The first (placement) test cannot be cancelled. Resolves false if the player backs out.
+ * Explains the weekly exam (or the first, placement test) before it starts: how many games,
+ * roughly how long and, for the weekly exam, the rules. The placement test cannot be cancelled.
+ * Resolves false if the player backs out.
  */
 export function testIntro(root: HTMLElement, first: boolean, rounds: number): Promise<boolean> {
-  // Rounds run 45–60 s, plus about half a minute of eye warm-up.
-  const minutes = Math.max(1, Math.round(rounds * 0.85 + 0.5));
+  const minutes = examMinutes(rounds);
+  const lines = first
+    ? [tn('lvl.intro.games', rounds), tn('lvl.intro.time', minutes), t('lvl.intro.same'), t('lvl.intro.rest')]
+    : [
+        tn('lvl.intro.games', rounds),
+        tn('lvl.intro.time', minutes),
+        t('lvl.intro.weekly'),
+        t('lvl.intro.tierOnly'),
+        t('lvl.intro.rules'),
+        t('lvl.intro.leave'),
+      ];
   return new Promise<boolean>((resolve) => {
     mount(
       root,
       screen(
         [
           h('h1', { class: 'title' }, t(first ? 'lvl.introFirst.title' : 'lvl.intro.title')),
-          h(
-            'ul',
-            { class: 'bullets plain' },
-            [tn('lvl.intro.games', rounds), tn('lvl.intro.time', minutes), t('lvl.intro.same'), t('lvl.intro.rest')].map((line) => h('li', null, line)),
-          ),
+          h('ul', { class: 'bullets plain' }, lines.map((line) => h('li', null, line))),
         ],
         [button(t('common.start'), () => resolve(true)), first ? null : button(t('common.back'), () => resolve(false), 'ghost')].filter(
           (b): b is HTMLButtonElement => b != null,
@@ -113,13 +124,28 @@ function trendsCard(): HTMLElement {
   );
 }
 
+const tierName = (tier: Tier) => t(tierKey(tier));
+
+/** Result banner shown at the top right after an exam. Text carries the meaning, colour only supports it. */
+function outcomeBanner(o: ExamOutcome): HTMLElement {
+  const vars = { tier: tierName(o.tier), from: o.kind === 'promoted' || o.kind === 'demoted' ? tierName(o.from) : '' };
+  const glyph = { placed: '●', promoted: '▲', held: '✓', warning: '!', demoted: '▼' }[o.kind];
+  const body = o.kind === 'warning' ? t('lvl.out.warning.body', vars) : o.kind === 'demoted' ? t('lvl.out.demoted.body') : null;
+  return h(
+    'div',
+    { class: `outcome outcome-${o.kind}`, role: 'status' },
+    h('span', { class: 'outcome-mark', 'aria-hidden': 'true' }, glyph),
+    h('div', { class: 'outcome-text' }, h('h2', { class: 'outcome-title' }, t(`lvl.out.${o.kind}`, vars)), body ? h('p', { class: 'outcome-body' }, body) : null),
+  );
+}
+
 const deltaClass = (d: number) => (d > 0 ? 'up' : d < 0 ? 'down' : 'small');
 
 /**
- * "Where am I": tier, Reaction Index, points to next tier, per-game level bars,
- * history of tests. When `before` is given (right after a test), also shows the change.
+ * "Where am I": official tier, Reaction Index, points to next tier, per-game level bars,
+ * history of exams. Right after an exam, `outcome` adds a result banner and `before` the change.
  */
-export function levelScreen(root: HTMLElement, before?: { index: number; levels: Levels }): Promise<void> {
+export function levelScreen(root: HTMLElement, before?: { index: number; levels: Levels; tier?: Tier | null }, outcome?: ExamOutcome): Promise<void> {
   return new Promise<void>((resolve) => {
     const index = reactionIndex(state.levels);
     const known = GAMES.map((g) => state.levels[g.id]).filter((v): v is number => v != null);
@@ -179,7 +205,13 @@ export function levelScreen(root: HTMLElement, before?: { index: number; levels:
             'ul',
             { class: 'hist' },
             tests.map((s) =>
-              h('li', null, h('span', null, new Date(s.at).toLocaleDateString(getLang())), h('strong', null, s.index != null ? fmtNum(s.index) : '–')),
+              h(
+                'li',
+                null,
+                h('span', { class: 'hist-date' }, new Date(s.at).toLocaleDateString(getLang())),
+                s.tier != null ? h('span', { class: 'small' }, tierName(s.tier)) : null,
+                h('strong', null, s.index != null ? fmtNum(s.index) : '–'),
+              ),
             ),
           ),
         )
@@ -190,6 +222,7 @@ export function levelScreen(root: HTMLElement, before?: { index: number; levels:
       screen(
         [
           h('h1', { class: 'title' }, t('lvl.title')),
+          outcome ? outcomeBanner(outcome) : null,
           hero,
           h('div', { class: 'card stack' }, h('div', { class: 'row between' }, h('h2', { class: 'sec-title' }, t('lvl.games')), h('span', { class: 'small' }, t('lvl.scale'))), rows, unlocked ? null : h('p', { class: 'small', style: { margin: 0 } }, t('lvl.moreGames'))),
           trendsCard(),

@@ -5,6 +5,7 @@ import './i18n/gamesA';
 import './i18n/gamesB';
 import './i18n/screens';
 
+import { applyExam, examAvailable } from './core/exam';
 import { reactionIndex } from './core/level';
 import { bestRt, save, state, strip, type SessionKind } from './core/storage';
 import { clamp } from './core/timing';
@@ -14,6 +15,7 @@ import { runGame } from './games/runner';
 import type { GameConfig, GameDef, GameId, GameResult } from './games/types';
 import { detectLang, setLang } from './i18n';
 import { animals } from './screens/animals';
+import { calendar } from './screens/calendar';
 import { calibration } from './screens/calibration';
 import { home } from './screens/home';
 import { levelScreen, testIntro } from './screens/level';
@@ -89,14 +91,16 @@ async function testSession(first: boolean): Promise<void> {
   await doWarmup();
   const res = await playGames('test', defs);
   if (!res) return;
-  const before = { index: reactionIndex(state.levels), levels: { ...state.levels } };
+  const before = { index: reactionIndex(state.levels), levels: { ...state.levels }, tier: state.tier };
   for (const r of res) {
     state.levels[r.gameId] = r.levelReached;
     state.trainLevels[r.gameId] = r.levelReached;
   }
-  state.history.push({ at: Date.now(), kind: 'test', results: res.map(strip), index: reactionIndex(state.levels) });
+  const index = reactionIndex(state.levels);
+  const outcome = applyExam(index);
+  state.history.push({ at: Date.now(), kind: 'test', results: res.map(strip), index, tier: outcome.tier, placement: outcome.kind === 'placed' || undefined });
   save();
-  await levelScreen(root, first ? undefined : before);
+  await levelScreen(root, first ? undefined : before, outcome);
 }
 
 async function main(): Promise<void> {
@@ -114,7 +118,9 @@ async function main(): Promise<void> {
   for (;;) {
     const action = await home(root);
     if (action === 'train') await trainSession();
-    else if (action === 'test') await testSession(false);
+    else if (action === 'test') {
+      if (examAvailable()) await testSession(false);
+    } else if (action === 'calendar') await calendar(root);
     else if (action === 'level') await levelScreen(root);
     else if (action === 'animals') await animals(root);
     else if (action === 'practice') {

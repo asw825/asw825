@@ -1,29 +1,37 @@
 import './screens.css';
+import '../i18n/exam';
 import '../i18n/animals';
+import { daysUntilExam, examAvailable, streakDays } from '../core/exam';
 import { reactionIndex } from '../core/level';
-import { lastTest, state, testDue } from '../core/storage';
-import { extrasUnlocked, fullTrainingSessions, UNLOCK_AFTER_SESSIONS } from '../games/session';
+import { state } from '../core/storage';
+import { extrasUnlocked, fullTrainingSessions, testGames, UNLOCK_AFTER_SESSIONS } from '../games/session';
 import { t, tn } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
+import { examMinutes } from './level';
 import { stackButton, tierCard } from './util';
 
-export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings' | 'animals';
+export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings' | 'animals' | 'calendar';
 
-/** Home: current tier and index, start training, level test (badge when due), practice, level details, settings. */
+/** Home: official tier and index, start training, weekly exam (enabled once a week), practice, calendar, level details, settings. */
 export function home(root: HTMLElement): Promise<HomeAction> {
   return new Promise<HomeAction>((resolve) => {
     const index = reactionIndex(state.levels);
-    const last = lastTest();
-    let lastText: string | null = null;
-    if (last) {
-      const days = Math.max(0, Math.floor((Date.now() - last.at) / 86_400_000));
-      lastText = t('home.lastTest', { when: days === 0 ? t('time.today') : tn('time.daysAgo', days) });
-    }
+    const streak = streakDays();
+    const available = examAvailable();
+    const exam = stackButton(
+      [t('home.test'), available ? h('span', { class: 'badge' }, t('home.exam.open')) : null],
+      available ? tn('home.exam.sub', examMinutes(testGames(false).length)) : tn('home.exam.wait', daysUntilExam()),
+      () => {
+        if (available) resolve('test');
+      },
+      'ghost',
+    );
+    if (!available) exam.disabled = true;
     mount(
       root,
       screen(
         [
-          h('h1', { class: 'app-name' }, t('app.name')),
+          h('div', { class: 'home-head' }, h('h1', { class: 'app-name' }, t('app.name')), streak >= 1 ? h('p', { class: 'streak' }, tn('home.streak', streak)) : null),
           tierCard(index),
           h(
             'button',
@@ -40,16 +48,12 @@ export function home(root: HTMLElement): Promise<HomeAction> {
         [
           stackButton([t('home.start')], t('home.startSub'), () => resolve('train')),
           extrasUnlocked() ? null : h('p', { class: 'small hint' }, tn('home.unlock', Math.max(1, UNLOCK_AFTER_SESSIONS - fullTrainingSessions()))),
-          stackButton(
-            [t('home.test'), testDue() ? h('span', { class: 'badge' }, t('home.due')) : null],
-            lastText,
-            () => resolve('test'),
-            'ghost',
-          ),
+          exam,
           h(
             'div',
-            { class: 'btn-row3' },
+            { class: 'btn-grid2' },
             button(t('home.practice'), () => resolve('practice'), 'ghost'),
+            button(t('home.calendar'), () => resolve('calendar'), 'ghost'),
             button(t('home.level'), () => resolve('level'), 'ghost'),
             button(t('home.settings'), () => resolve('settings'), 'ghost'),
           ),

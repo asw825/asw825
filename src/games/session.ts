@@ -16,7 +16,7 @@ export const fullTrainingSessions = (): number =>
 
 export const extrasUnlocked = (): boolean => fullTrainingSessions() >= UNLOCK_AFTER_SESSIONS;
 
-/** Games in the level test: the core three for the first (placement) test, then every unlocked game. */
+/** Games in the exam: the core three for the first (placement) test, then every unlocked game. */
 export const testGames = (first: boolean): readonly GameDef[] => (!first && extrasUnlocked() ? GAMES : CORE_GAMES);
 
 /** Weaker and never-played games are more likely to be picked. */
