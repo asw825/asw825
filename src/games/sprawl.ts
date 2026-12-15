@@ -1,7 +1,9 @@
 import { buildResult } from '../core/scoring';
 import { staircaseFor } from '../core/staircase';
 import { ANTICIPATION_MS, clamp, lerp, randRange } from '../core/timing';
-import { theme } from '../ui/theme';
+import { t } from '../i18n';
+import { FONT, theme } from '../ui/theme';
+import { cheer, speak } from '../ui/voice';
 import { Effects, hitRadius } from './draw';
 import type { GameConfig, GameDef, GameEnv, GameInstance, TrialRecord } from './types';
 
@@ -292,7 +294,13 @@ interface Cue {
 const SWIPE_MIN = 28;
 const diagOf = (dx: number, dy: number): number => (Math.abs(dx) > 0.45 * Math.abs(dy) ? (dx < 0 ? -1 : 1) : 0);
 
+/** Below this level the shot is announced ("Sprawl!"); from it on the player has to read it. */
+const CALL_BELOW_LEVEL = 4;
+const tr = t;
+
 function create(env: GameEnv, cfg: GameConfig): GameInstance {
+  let called = false;
+  let cleanSprawls = 0;
   const { width: w, height: h, rng, fx } = env;
   const stair = staircaseFor(cfg.mode, cfg.startLevel);
   const trials: TrialRecord[] = [];
@@ -470,6 +478,9 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
     shot = { start: t, dur, side, failed: false };
     cue = { type: 'shot', onset: t, life: dur, level: lv, side, dirMatters };
     mode = 'shot';
+    // While learning (below level 4) the shot is called out, in text and by voice.
+    called = lv < CALL_BELOW_LEVEL;
+    if (called) speak(tr('voice.sprawl'), true);
   }
 
   const shotE = (t: number): number => Math.pow(clamp((t - shot!.start) / shot!.dur, 0, 1), 1.6);
@@ -513,6 +524,7 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
     cue = null;
     if (ok) {
       fx.hit();
+      if (++cleanSprawls % 3 === 0) cheer();
       if (c.level >= 6) pendingBehind = true;
       startStuffed(t);
       if (pendingBehind) mode = 'behind';
@@ -731,6 +743,15 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
         }
       } else if (c && c.type === 'behind') {
         drawArrow(ctx, cx + c.side * w * 0.26, G - 55 * u, c.side, Math.min(46, w * 0.12), theme.go);
+      }
+      if (called && mode === 'shot' && cue && cue.type === 'shot') {
+        ctx.save();
+        ctx.font = `800 ${Math.round(Math.min(34, w * 0.085))}px ${FONT}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = theme.text;
+        ctx.fillText(tr('voice.sprawl'), w / 2, 92);
+        ctx.restore();
       }
       effects.render(ctx, now);
     },

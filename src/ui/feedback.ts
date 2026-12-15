@@ -1,9 +1,11 @@
 import { state } from '../core/storage';
+import { primeVoice } from './voice';
 
 let audio: AudioContext | null = null;
 
 /** Must be called from a tap handler once, so browsers allow sound. */
 export function unlockAudio(): void {
+  primeVoice();
   if (audio) {
     if (audio.state === 'suspended') void audio.resume().catch(() => {});
     return;

@@ -4,6 +4,7 @@ import { state } from '../core/storage';
 import { ANTICIPATION_MS, clamp, lerp, pick } from '../core/timing';
 import { t } from '../i18n';
 import { FONT, theme } from '../ui/theme';
+import { cheer, speak } from '../ui/voice';
 import { Effects, hitRadius } from './draw';
 import type { GameConfig, GameDef, GameEnv, GameInstance, TrialRecord } from './types';
 
@@ -50,6 +51,21 @@ const PUNCHES = ['1', '2', '3', '4', '5', '6', '1B', '2B', '3B', '4B'];
 const DEFENCES = ['DK', 'WV-L', 'WV-R', 'SL-L', 'SL-R', 'SW', 'PR'];
 const FEINT_LIFE = 450;
 const SWIPE_MIN = 28;
+
+/** The word the coach calls for a code (voice.box.<word>); a feint is never called. */
+function callKey(code: string): string | null {
+  if (code.startsWith('F:')) return null;
+  if (code === 'DK') return 'voice.box.duck';
+  if (code.startsWith('WV')) return 'voice.box.weave';
+  if (code.startsWith('SL')) return 'voice.box.slip';
+  if (code === 'SW') return 'voice.box.sway';
+  if (code === 'PR') return 'voice.box.parry';
+  const n = code[0];
+  if (code.endsWith('B')) return n === '3' || n === '4' ? 'voice.box.bodyHook' : 'voice.box.body';
+  if (n === '1') return 'voice.box.one';
+  if (n === '2') return 'voice.box.two';
+  return n === '3' || n === '4' ? 'voice.box.hook' : 'voice.box.upper';
+}
 
 type Dir = 'up' | 'down' | 'left' | 'right';
 type Kind = 'punch' | 'duck' | 'weave' | 'slip' | 'sway' | 'parry' | 'feint';
@@ -113,6 +129,7 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
   let hits = 0;
   let falseTaps = 0;
   let lastKey = '';
+  let cleanCombos = 0;
 
   // ---- combinations -------------------------------------------------------------------------
 
@@ -218,6 +235,8 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
     const k = stair.k;
     if (!correct || combo.idx >= combo.seq.length) {
       combo.over = true;
+      // A word of encouragement after every second clean combination.
+      if (correct && combo.seq.length > 1 && ++cleanCombos % 2 === 0) cheer();
       nextAt = t0 + lerp(1100, 600, k);
     } else nextAt = t0 + lerp(260, 120, k);
   }
@@ -330,7 +349,13 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
         }
       }
       if (!cue && t0 >= nextAt && (cfg.maxTrials == null || trials.length < cfg.maxTrials)) {
-        if (!combo || combo.over) combo = newCombo();
+        if (!combo || combo.over) {
+          // The coach calls the combination (spoken and shown in the banner), then holds the mitts up.
+          combo = newCombo();
+          speak(combo.seq.map(callKey).filter((k): k is string => k != null).map((k) => t(k)).join(', '), true);
+          nextAt = t0 + lerp(750, 400, stair.k);
+          return;
+        }
         spawnCue(t0);
       }
     },
@@ -614,28 +639,29 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
       ctx.textAlign = 'left';
       ctx.fillText(name, x0 + pillW + 10, row1 + 1);
     }
-    // progress dots: done (lime), failed (red), current (ringed), remaining (dim)
-    const n = combo.seq.length;
-    const gap = 22;
-    const dotY = bannerY + 40;
-    for (let i = 0; i < n; i++) {
-      const dx = w / 2 + (i - (n - 1) / 2) * gap;
-      ctx.beginPath();
-      if (i < combo.marks.length) {
-        ctx.fillStyle = combo.marks[i] ? theme.go : theme.stop;
-        ctx.arc(dx, dotY, 5, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (i === combo.idx && !combo.over && cue) {
-        ctx.strokeStyle = theme.go;
-        ctx.lineWidth = 3;
-        ctx.arc(dx, dotY, 6.5, 0, Math.PI * 2);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = theme.line;
-        ctx.arc(dx, dotY, 5, 0, Math.PI * 2);
-        ctx.fill();
+    // The call, word by word: done (lime), failed (red), current (bright, underlined), still to come (dim).
+    const words = combo.seq.map((code, i) => ({ i, key: callKey(code) })).filter((x): x is { i: number; key: string } => x.key != null);
+    const sep = '  ·  ';
+    const line = words.map((x) => t(x.key)).join(sep);
+    const size = fit(ctx, line, 15, 800, avail);
+    ctx.font = `800 ${size}px ${FONT}`;
+    ctx.textAlign = 'left';
+    const rowY = bannerY + 40;
+    let x = (w - ctx.measureText(line).width) / 2;
+    words.forEach((wd, j) => {
+      const text = t(wd.key);
+      const tw = ctx.measureText(text).width;
+      const current = wd.i === combo!.idx && !combo!.over;
+      ctx.fillStyle = wd.i < combo!.marks.length ? (combo!.marks[wd.i] ? theme.go : theme.stop) : current ? theme.text : theme.dim;
+      ctx.fillText(text, x, rowY);
+      if (current) ctx.fillRect(x, rowY + size * 0.62, tw, 2);
+      x += tw;
+      if (j < words.length - 1) {
+        ctx.fillStyle = theme.dim;
+        ctx.fillText(sep, x, rowY);
+        x += ctx.measureText(sep).width;
       }
-    }
+    });
     ctx.restore();
   }
 }
