@@ -97,7 +97,20 @@ h2 { font-size: 20px; line-height: 1.25; margin: 0; font-weight: 700; }
 /* ---------- game runner ---------- */
 .game { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 52px; padding: 0 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.hud-left { font-size: 20px; color: var(--go); }
+.hud-left { font-size: 20px; color: var(--go); display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hud-level { font-size: 13px; font-weight: 700; color: var(--text); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.hud-level:empty { display: none; }
+/* Level-up notice: slides in under the HUD, never covers the play area's centre, ignores taps. */
+.level-up { position: absolute; top: 10px; left: 50%; transform: translate(-50%, -8px); display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--go); color: #0b0f14; font-weight: 800; white-space: nowrap; pointer-events: none; opacity: 0; }
+.level-up.is-on { animation: level-up 1.3s ease-out both; }
+.level-up-label { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+.level-up-num { font-size: 16px; }
+@keyframes level-up {
+  0% { opacity: 0; transform: translate(-50%, -8px); }
+  12% { opacity: 1; transform: translate(-50%, 0); }
+  75% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
 .hud-time { font-size: 20px; }
 .hud-quit { justify-self: end; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--panel); color: var(--dim); font-size: 16px; cursor: pointer; }
 .game-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }

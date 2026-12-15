@@ -49,9 +49,22 @@ export class Staircase {
   }
 }
 
+let latest: Staircase | null = null;
+
 /** The staircase every game should use for a given mode, so levels are comparable. */
 export function staircaseFor(mode: 'tutorial' | 'train' | 'test', startLevel: number): Staircase {
-  if (mode === 'tutorial') return new Staircase(startLevel, 0);
-  if (mode === 'test') return new Staircase(startLevel, 0.5, true);
-  return new Staircase(startLevel, 0.25);
+  if (mode === 'tutorial') latest = new Staircase(startLevel, 0);
+  else if (mode === 'test') latest = new Staircase(startLevel, 0.5, true);
+  else latest = new Staircase(startLevel, 0.25);
+  return latest;
+}
+
+/**
+ * The staircase made by the most recent staircaseFor() call, handed over once.
+ * The runner takes it right after creating a game so it can show the level in the HUD.
+ */
+export function takeLatestStaircase(): Staircase | null {
+  const s = latest;
+  latest = null;
+  return s;
 }
