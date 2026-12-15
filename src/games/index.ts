@@ -29,6 +29,8 @@ export const PACKS: readonly SportPack[] = [
   { id: 'boxing', nameKey: 'pack.boxing.name', descKey: 'pack.boxing.desc', games: [padWork, boxDefense] },
   { id: 'wrestling', nameKey: 'pack.wrestling.name', descKey: 'pack.wrestling.desc', games: [sprawl, shotTiming] },
 ];
+/** Sport packs are on hold: false hides the entry on the home screen. The direct test entry (start=packs) still works. */
+export const PACKS_ENABLED = false;
 export const PACK_GAMES: readonly GameDef[] = PACKS.flatMap((p) => p.games);
 export const ALL_GAMES: readonly GameDef[] = [...GAMES, ...PACK_GAMES];
 

@@ -5,6 +5,7 @@ import '../i18n/packs';
 import { daysUntilExam, examAvailable, streakDays } from '../core/exam';
 import { reactionIndex } from '../core/level';
 import { state } from '../core/storage';
+import { PACKS_ENABLED } from '../games';
 import { extrasUnlocked, fullTrainingSessions, testGames, UNLOCK_AFTER_SESSIONS } from '../games/session';
 import { t, tn } from '../i18n';
 import { button, h, mount, screen } from '../ui/dom';
@@ -45,7 +46,8 @@ export function home(root: HTMLElement): Promise<HomeAction> {
             ),
             h('span', { class: 'home-link-arrow', 'aria-hidden': 'true' }, '›'),
           ),
-          h(
+          PACKS_ENABLED
+            ? h(
             'button',
             { class: 'card home-link', type: 'button', onclick: () => resolve('packs') },
             h(
@@ -55,7 +57,8 @@ export function home(root: HTMLElement): Promise<HomeAction> {
               h('span', { class: 'small' }, t('pack.linkSub')),
             ),
             h('span', { class: 'home-link-arrow', 'aria-hidden': 'true' }, '›'),
-          ),
+          )
+            : null,
         ],
         [
           stackButton([t('home.start')], t('home.startSub'), () => resolve('train')),
