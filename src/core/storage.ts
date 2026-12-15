@@ -39,6 +39,8 @@ export interface AppState {
   tier: Tier | null;
   /** Exams in a row scored below the current tier (see core/exam). */
   strikes: number;
+  /** When the latest weekly exam was started. Starting uses up that week's attempt, finished or not. */
+  examStartedAt?: number;
   /** Where training difficulty starts next time; follows the staircase. */
   trainLevels: Levels;
   tutorialsSeen: GameId[];

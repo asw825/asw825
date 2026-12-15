@@ -18,7 +18,7 @@ registerStrings({
     'lvl.intro.weekly': 'You can take it once a week. It opens again every Monday.',
     'lvl.intro.tierOnly': 'Only this exam changes your tier. Training and practice do not.',
     'lvl.intro.rules': 'Score above your tier and you move up. Score below it two exams in a row and you drop one tier.',
-    'lvl.intro.leave': 'If you leave part-way, your attempt is not used up.',
+    'lvl.intro.leave': 'Starting uses this week’s attempt. If you leave part-way, your tier stays as it is and the exam opens again next Monday.',
 
     'lvl.out.placed': 'Your starting tier: {tier}',
     'lvl.out.promoted': 'Promoted: {from} → {tier}',
@@ -58,7 +58,7 @@ registerStrings({
     'lvl.intro.weekly': '일주일에 한 번 볼 수 있어요. 매주 월요일에 다시 열려요.',
     'lvl.intro.tierOnly': '등급은 이 시험으로만 바뀌어요. 훈련과 연습은 영향이 없어요.',
     'lvl.intro.rules': '내 등급보다 높게 나오면 올라가요. 등급보다 낮은 결과가 두 번 연속 나오면 한 단계 내려가요.',
-    'lvl.intro.leave': '도중에 나가도 응시 기회는 그대로예요.',
+    'lvl.intro.leave': '시작하면 이번 주 응시 기회를 쓴 것으로 처리돼요. 도중에 나가면 등급은 그대로이고, 다음 주 월요일에 다시 볼 수 있어요.',
 
     'lvl.out.placed': '시작 등급: {tier}',
     'lvl.out.promoted': '승급: {from} → {tier}',
@@ -106,7 +106,7 @@ registerStrings({
     'lvl.intro.weekly': 'Сдать его можно раз в неделю. Он снова открывается каждый понедельник.',
     'lvl.intro.tierOnly': 'Категория меняется только по этому экзамену. Тренировки и практика на неё не влияют.',
     'lvl.intro.rules': 'Результат выше вашей категории — и вы повышаетесь. Два экзамена подряд ниже неё — и категория понижается на одну ступень.',
-    'lvl.intro.leave': 'Если выйти посередине, попытка не сгорает.',
+    'lvl.intro.leave': 'После старта попытка этой недели считается использованной. Если выйти посередине, ранг не изменится, а экзамен снова откроется в следующий понедельник.',
 
     'lvl.out.placed': 'Ваша стартовая категория: {tier}',
     'lvl.out.promoted': 'Повышение: {from} → {tier}',

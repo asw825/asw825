@@ -4,6 +4,8 @@ import { state, type SessionRecord } from './storage';
 /**
  * Weekly exam rules.
  * - One exam per calendar week (Monday 00:00 local time to the next Monday).
+ * - Starting the exam uses up the week's attempt. Leaving part-way changes nothing
+ *   (no tier change, no strike) but the exam stays closed until next week.
  * - Only the exam changes the official tier (state.tier); training and practice never do.
  * - Scoring above the current tier promotes straight to the tier earned.
  * - Scoring below it is a strike; two exams in a row below the tier drop it by one.
@@ -35,10 +37,13 @@ export function nextWeekStart(ts: number): number {
 
 const exams = (): SessionRecord[] => state.history.filter((s) => s.kind === 'test');
 
-/** True if no exam has been taken yet in the current week. */
+/** True if no exam has been started or taken yet in the current week. */
 export function examAvailable(now = Date.now()): boolean {
   const from = weekStart(now);
-  return !exams().some((s) => s.at >= from && s.at < nextWeekStart(now));
+  const to = nextWeekStart(now);
+  const inWeek = (at: number) => at >= from && at < to;
+  if (state.examStartedAt != null && inWeek(state.examStartedAt)) return false;
+  return !exams().some((s) => inWeek(s.at));
 }
 
 /** Whole days until the next exam opens (0 if one is available now). */

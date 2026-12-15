@@ -88,6 +88,12 @@ async function trainSession(only?: GameId): Promise<void> {
 async function testSession(first: boolean): Promise<void> {
   const defs = testGames(first);
   if (!(await testIntro(root, first, defs.length))) return;
+  // The weekly attempt is spent the moment the exam starts (saved now, so closing the app counts too).
+  // The placement exam is exempt: it has to be finished before the app can be used.
+  if (!first) {
+    state.examStartedAt = Date.now();
+    save();
+  }
   await doWarmup();
   const res = await playGames('test', defs);
   if (!res) return;
