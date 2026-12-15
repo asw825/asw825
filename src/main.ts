@@ -3,13 +3,15 @@ import './i18n/common';
 import './i18n/games';
 import './i18n/gamesA';
 import './i18n/gamesB';
+import './i18n/boxing';
+import './i18n/wrestling';
 import './i18n/screens';
 
 import { applyExam, examAvailable } from './core/exam';
 import { reactionIndex } from './core/level';
 import { bestRt, save, state, strip, type SessionKind } from './core/storage';
 import { clamp } from './core/timing';
-import { GAMES, gameById } from './games';
+import { ALL_GAMES, PACK_GAMES, gameById } from './games';
 import { sessionGames, testGames } from './games/session';
 import { runGame } from './games/runner';
 import type { GameConfig, GameDef, GameId, GameResult } from './games/types';
@@ -20,6 +22,7 @@ import { calibration } from './screens/calibration';
 import { home } from './screens/home';
 import { levelScreen, testIntro } from './screens/level';
 import { onboarding } from './screens/onboarding';
+import { packs } from './screens/packs';
 import { practice } from './screens/practice';
 import { results } from './screens/results';
 import { settings } from './screens/settings';
@@ -31,7 +34,8 @@ const root = document.getElementById('app')!;
 /** Round lengths. Games whose single trial takes many seconds get a little longer so a round still holds a few trials. */
 const SLOW_GAMES: readonly GameId[] = ['track3', 'numberHunt', 'sideFlash'];
 const isSlow = (def: GameDef) => SLOW_GAMES.includes(def.id);
-const trainMs = (def: GameDef) => (isSlow(def) ? 40_000 : 30_000);
+const isPack = (def: GameDef) => PACK_GAMES.includes(def);
+const trainMs = (def: GameDef) => (isSlow(def) || isPack(def) ? 40_000 : 30_000);
 const testMs = (def: GameDef) => (isSlow(def) ? 60_000 : 45_000);
 const DEFAULT_LEVEL = 3;
 
@@ -76,7 +80,7 @@ async function doWarmup(): Promise<void> {
 async function trainSession(only?: GameId): Promise<void> {
   const defs = only ? [gameById(only)] : sessionGames();
   if (!only) await doWarmup();
-  const previousBest = Object.fromEntries(GAMES.map((g) => [g.id, bestRt(g.id)])) as Record<GameId, number | null>;
+  const previousBest = Object.fromEntries(ALL_GAMES.map((g) => [g.id, bestRt(g.id)])) as Record<GameId, number | null>;
   const res = await playGames('train', defs);
   if (!res) return;
   for (const r of res) state.trainLevels[r.gameId] = r.levelReached;
@@ -129,7 +133,10 @@ async function main(): Promise<void> {
     } else if (action === 'calendar') await calendar(root);
     else if (action === 'level') await levelScreen(root);
     else if (action === 'animals') await animals(root);
-    else if (action === 'practice') {
+    else if (action === 'packs') {
+      const id = await packs(root);
+      if (id) await trainSession(id);
+    } else if (action === 'practice') {
       const id = await practice(root);
       if (id) await trainSession(id);
     }

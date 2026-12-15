@@ -1,6 +1,7 @@
 import './screens.css';
 import '../i18n/exam';
 import '../i18n/animals';
+import '../i18n/packs';
 import { daysUntilExam, examAvailable, streakDays } from '../core/exam';
 import { reactionIndex } from '../core/level';
 import { state } from '../core/storage';
@@ -10,7 +11,7 @@ import { button, h, mount, screen } from '../ui/dom';
 import { examMinutes } from './level';
 import { stackButton, tierCard } from './util';
 
-export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings' | 'animals' | 'calendar';
+export type HomeAction = 'train' | 'test' | 'level' | 'practice' | 'settings' | 'animals' | 'calendar' | 'packs';
 
 /** Home: official tier and index, start training, weekly exam (enabled once a week), practice, calendar, level details, settings. */
 export function home(root: HTMLElement): Promise<HomeAction> {
@@ -41,6 +42,17 @@ export function home(root: HTMLElement): Promise<HomeAction> {
               { class: 'home-link-main' },
               h('span', { class: 'home-link-title' }, t('ani.link')),
               h('span', { class: 'small' }, t('ani.linkSub')),
+            ),
+            h('span', { class: 'home-link-arrow', 'aria-hidden': 'true' }, '›'),
+          ),
+          h(
+            'button',
+            { class: 'card home-link', type: 'button', onclick: () => resolve('packs') },
+            h(
+              'span',
+              { class: 'home-link-main' },
+              h('span', { class: 'home-link-title' }, t('pack.link')),
+              h('span', { class: 'small' }, t('pack.linkSub')),
             ),
             h('span', { class: 'home-link-arrow', 'aria-hidden': 'true' }, '›'),
           ),

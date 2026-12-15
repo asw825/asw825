@@ -1,7 +1,11 @@
 import type { Rng } from '../core/timing';
 import type { Fx } from '../ui/feedback';
 
-export type GameId = 'targetTap' | 'stickDrop' | 'goNoGo' | 'numberHunt' | 'movingGap' | 'sideFlash' | 'track3';
+/** Games of the base app: they make up the Reaction Index and the weekly exam. */
+export type BaseGameId = 'targetTap' | 'stickDrop' | 'goNoGo' | 'numberHunt' | 'movingGap' | 'sideFlash' | 'track3';
+/** Games of the sport packs: practice only, never part of the index, the exam or the tier. */
+export type PackGameId = 'padWork' | 'boxDefense' | 'sprawl' | 'shotTiming';
+export type GameId = BaseGameId | PackGameId;
 
 /**
  * tutorial: slow, ends after `maxTrials`, result is discarded.

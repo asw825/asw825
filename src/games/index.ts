@@ -5,6 +5,10 @@ import { movingGap } from './movingGap';
 import { numberHunt } from './numberHunt';
 import { sideFlash } from './sideFlash';
 import { track3 } from './track3';
+import { padWork } from './padWork';
+import { boxDefense } from './boxDefense';
+import { sprawl } from './sprawl';
+import { shotTiming } from './shotTiming';
 import type { GameDef, GameId } from './types';
 
 /** Core games: always in the level test, and the only ones in the first sessions. */
@@ -14,4 +18,18 @@ export const EXTRA_GAMES: readonly GameDef[] = [movingGap, sideFlash, track3, nu
 /** Every game, in display order. */
 export const GAMES: readonly GameDef[] = [...CORE_GAMES, ...EXTRA_GAMES];
 
-export const gameById = (id: GameId): GameDef => GAMES.find((g) => g.id === id)!;
+export interface SportPack {
+  id: 'boxing' | 'wrestling';
+  nameKey: string;
+  descKey: string;
+  games: readonly GameDef[];
+}
+/** Sport packs: extra games played from the Packs screen. They never touch the index, the exam or the tier. */
+export const PACKS: readonly SportPack[] = [
+  { id: 'boxing', nameKey: 'pack.boxing.name', descKey: 'pack.boxing.desc', games: [padWork, boxDefense] },
+  { id: 'wrestling', nameKey: 'pack.wrestling.name', descKey: 'pack.wrestling.desc', games: [sprawl, shotTiming] },
+];
+export const PACK_GAMES: readonly GameDef[] = PACKS.flatMap((p) => p.games);
+export const ALL_GAMES: readonly GameDef[] = [...GAMES, ...PACK_GAMES];
+
+export const gameById = (id: GameId): GameDef => ALL_GAMES.find((g) => g.id === id)!;

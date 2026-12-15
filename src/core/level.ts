@@ -3,7 +3,7 @@ import { MAX_LEVEL, MIN_LEVEL } from './staircase';
 import { clamp } from './timing';
 
 /** Core games count more toward the index. Games not yet played are left out. */
-export const GAME_WEIGHTS: Record<GameId, number> = {
+export const GAME_WEIGHTS: Partial<Record<GameId, number>> = {
   targetTap: 1.5,
   stickDrop: 1.5,
   goNoGo: 1,
@@ -22,8 +22,8 @@ export function reactionIndex(levels: Levels): number {
   for (const id of Object.keys(levels) as GameId[]) {
     const lv = levels[id];
     if (lv == null) continue;
-    sum += ((clamp(lv, MIN_LEVEL, MAX_LEVEL) - MIN_LEVEL) / (MAX_LEVEL - MIN_LEVEL)) * GAME_WEIGHTS[id];
-    w += GAME_WEIGHTS[id];
+    sum += ((clamp(lv, MIN_LEVEL, MAX_LEVEL) - MIN_LEVEL) / (MAX_LEVEL - MIN_LEVEL)) * (GAME_WEIGHTS[id] ?? 0);
+    w += GAME_WEIGHTS[id] ?? 0;
   }
   return w ? Math.round((sum / w) * 100) : 0;
 }
