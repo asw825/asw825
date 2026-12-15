@@ -67,7 +67,7 @@ function neutral(t: number, ld: number): Pose {
   const w1 = Math.sin(t / 330);
   const w2 = Math.sin(t / 290 + 2);
   return {
-    hip: 0.9 + 0.015 * b + 0.011 * bob, lean: 0.25 + 0.05 * a, sc: 1, ox: 5 * a, oy: 0, shift: 4 * a, tilt: 3 * b, ld,
+    hip: 0.96 + 0.015 * b + 0.011 * bob, lean: 0.25 + 0.05 * a, sc: 1, ox: 5 * a, oy: 0, shift: 4 * a, tilt: 3 * b, ld,
     step: 0.45 + 0.1 * c, lift: 0, wt: 0, elb: -0.5,
     hx0: -21 + 3 * b + 2 * w1, hy0: -2 + 3 * a + 2.5 * w2, hs0: 1.1, hx1: 21 - 3 * a - 2 * w2, hy1: 0 + 3 * c + 2.5 * w1, hs1: 1.1,
     look: 0.12 * b, gp0: 0.35 + 0.1 * w2, gp1: 0.35 + 0.1 * w1, turn: 0.2 * a, fx: 0, bx: 0, bl: 0, hb: 0,
@@ -110,11 +110,14 @@ function ik(a: V, b: V, l1: number, l2: number, score: (k: V) => number): { k: V
 }
 
 /** Skeleton: two-bone legs and arms, hips, shoulders and head, in figure units (ground at y = 0). */
+/** Share of the knee's sideways bend that is drawn (the rest is toward the viewer). */
+const KNEE_SPLAY = 0.42;
+
 function geo(p: Pose): Geo {
   const lead = p.ld;
   const hipY = -80 * p.hip - 8;
   const H: V = [p.shift, hipY];
-  const sw = 20 + (1 - p.hip) * 62;
+  const sw = 17 + (1 - p.hip) * 62;
   const footTo: V[] = [
     [lead * sw + p.shift * 0.3 + p.fx, p.step * 15 - p.lift * 14],
     [-lead * sw * 0.9 + p.shift * 0.3 + p.bx, -7 - p.bl * 9],
@@ -128,7 +131,10 @@ function geo(p: Pose): Geo {
   for (let i = 0; i < 2; i++) {
     const side = (i === 0 ? 1 : -1) * (lead < 0 ? -1 : 1);
     const r = ik(hipJ[i], footTo[i], 52, 52, (k) => side * k[0]);
-    knee.push(r.k);
+    // Seen from the front, a bent knee comes mostly toward the viewer, not out to the side:
+    // keep only part of the sideways bend, so the stance reads narrow instead of as a wide squat.
+    const midX = (hipJ[i][0] + r.end[0]) / 2;
+    knee.push([midX + (r.k[0] - midX) * KNEE_SPLAY, r.k[1]]);
     foot.push(r.end);
   }
   const torso = 64 * (1 - 0.4 * p.lean);
@@ -1030,7 +1036,7 @@ function create(env: GameEnv, cfg: GameConfig): GameInstance {
       ...n, hip: 0.76, lean: 0.6, sc: 1.04, hy0: 22, hy1: 24, hs0: 1.2, hs1: 1.2, look: 0, gp0: 0.55, gp1: 0.55, turn: s * 0.3,
     };
     const hold: Pose = { ...dip, tilt: s * 6, hip: 0.78, lean: 0.52, turn: s * 0.6 };
-    const up: Pose = { ...n, hip: 0.93, lean: 0.18, sc: 0.99, hy0: -6, hy1: -4 };
+    const up: Pose = { ...n, hip: 0.99, lean: 0.18, sc: 0.99, hy0: -6, hy1: -4 };
     return frames(p, [[0, n], [0.3, dip, easeOut], [0.5, hold], [0.72, up], [1, n]]);
   }
 

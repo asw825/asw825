@@ -113,8 +113,34 @@ async function testSession(first: boolean): Promise<void> {
   await levelScreen(root, first ? undefined : before, outcome);
 }
 
+/**
+ * Direct entry for testing: "?start=packs" or "#packs" in the address, or
+ * <meta name="rt-start" content="packs"> in the page, opens the sport packs at once,
+ * without onboarding or the placement exam. Back leaves it for the normal flow.
+ */
+function startTarget(): string | null {
+  try {
+    return (
+      new URLSearchParams(location.search).get('start') ||
+      location.hash.replace(/^#/, '') ||
+      document.querySelector('meta[name="rt-start"]')?.getAttribute('content') ||
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
 async function main(): Promise<void> {
   setLang(state.lang ?? detectLang());
+
+  if (startTarget() === 'packs') {
+    for (;;) {
+      const id = await packs(root);
+      if (!id) break;
+      await trainSession(id);
+    }
+  }
 
   if (!state.onboarded) {
     await onboarding(root);
